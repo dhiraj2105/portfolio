@@ -54,10 +54,10 @@ export default function CommandPalette() {
 
   const items: Item[] = useMemo(
     () => [
-      { id: "work", label: "Selected work", group: "Go to", icon: Layers, run: () => scrollTo("work"), keywords: "projects portfolio" },
       { id: "experience", label: "Experience", group: "Go to", icon: Briefcase, run: () => scrollTo("experience"), keywords: "jobs career kimbly" },
+      { id: "work", label: "Selected work", group: "Go to", icon: Layers, run: () => scrollTo("work"), keywords: "projects portfolio personal" },
       { id: "stack", label: "Stack", group: "Go to", icon: Hash, run: () => scrollTo("stack"), keywords: "skills tech" },
-      { id: "writing", label: "Writing", group: "Go to", icon: PenLine, run: () => window.location.assign("/blog"), keywords: "blog articles rss" },
+      { id: "writing", label: "Blog", group: "Go to", icon: PenLine, run: () => window.location.assign("/blog"), keywords: "blog articles rss" },
       { id: "contact", label: "Contact", group: "Go to", icon: Send, run: () => scrollTo("contact"), keywords: "hire email" },
       {
         id: "copy-email",

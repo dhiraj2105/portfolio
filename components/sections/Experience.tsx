@@ -35,7 +35,7 @@ export default function Experience() {
   }
 
   return (
-    <section id="experience" aria-labelledby="experience-title" className="border-t border-line py-28 md:py-40">
+    <section id="experience" aria-labelledby="experience-title" className="py-28 md:py-40">
       <div className="container-page">
         <SectionHeader
           id="experience-title"

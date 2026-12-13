@@ -27,21 +27,23 @@ There are no tests. To verify a change, run `npm run lint` and `npm run build`. 
 ```
 app/
   layout.tsx            # fonts, site-wide metadata, RSS alternate, JSON-LD, Navbar/Footer/CommandPalette/CustomCursor
-  page.tsx              # Hero, Work, Experience, Stack, Writing, Contact
-  blog/page.tsx         # writing index (Blog JSON-LD)
+  page.tsx              # Hero, Experience, Work, Stack, Writing, Contact (this order)
+  blog/page.tsx         # blog index (own posts + "published elsewhere")
+  blog/[slug]/page.tsx  # post page: SSG from Markdown, dynamicParams=false, article JSON-LD, TOC
   blog/rss.xml/route.ts # RSS feed (force-static)
   sitemap.ts robots.ts manifest.ts opengraph-image.tsx not-found.tsx
 lib/
   site.ts               # SINGLE source for name, domain, email, links, résumé path
   seo.ts                # createMetadata() for any page (blog posts: type "article")
-  posts.ts              # writing registry, which feeds /blog, the home page, RSS and the sitemap
-  data.ts               # projects, experience (with ISO months), education, stack, usage map
+  blog.ts               # reads content/blog/*.md (front matter + marked); getAllPosts/getPost. Server-only (fs)
+  data.ts               # projects (personal only), experience (ISO months), education, stack, usage map, externalWriting
   hooks/useInView.ts    # useInView, usePageVisible, useMediaQuery, useReducedMotion
+content/blog/            # Markdown posts; _template.md documents front matter (files starting with _ are ignored)
 components/
   hero/                 # system.ts (nodes, edges, journeys), SystemMap (UI), PacketLayer (WebGL)
   layout/               # Navbar (live "~/route" indicator, active pill, palette trigger), Footer
   sections/             # one per home-page section; Timeline is the client half of Experience
-  blog/PostList.tsx     # shared post list
+  blog/PostList.tsx     # PostList (own posts) and ExternalList (Medium etc.)
   ui/                   # CustomCursor, CommandPalette (⌘K / Ctrl+K; also the mobile menu), SectionHeader
   project-visuals/      # visuals.tsx (one HTML/SVG mock per VisualKey) + Pausable
   seo/JsonLd.tsx        # Person, WebSite and ProfilePage graph
@@ -61,7 +63,7 @@ components/
 
   Never name a colour `base`, because `text-base` is a Tailwind font-size utility.
 - **Type:** Geist for everything (`.type-hero`, `.type-h2`, `.type-h3`, with tight tracking), and Geist Mono via `.num` and `.route` for data only.
-- **Section headers:** use `<SectionHeader route="/work" …>`. The green mono route mirrors the anchor or page, and the navbar shows the same route as you scroll.
+- **Section headers:** use `<SectionHeader route="/work" …>`. The green mono route mirrors the anchor or page, and the navbar shows the same route as you scroll (and the pathname on other pages).
 - **Motion:**
   - The hero entrance is the CSS `.rise` class with a `--i` stagger, so it runs before hydration.
   - Section reveals use the CSS `.reveal` class (scroll-driven `animation-timeline: view()`), a progressive enhancement that needs no JS.
@@ -83,17 +85,21 @@ components/
 
 ## Conventions
 
+- **Selected work is personal projects only.** Job work (for example the Kimbly Labs trading platform) belongs in Experience, not in `projects`. Hero map nodes about job work link to `#experience`.
 - **Adding a project:**
   1. Add a `VisualKey` and a component to `components/project-visuals/visuals.tsx`.
   2. Add an entry to `projects` in `lib/data.ts`.
 
   `tags` must use the same names as `stack` items. Hero map nodes link to projects through `#project-<slug>`.
-- **Adding writing:** add an entry to `lib/posts.ts`.
-  - External posts set `external`.
-  - For on-site posts, create `app/blog/[slug]/page.tsx`, use `createMetadata({ type: "article", ... })` and article JSON-LD. The sitemap and RSS pick posts up automatically.
+- **Blog posts:**
+  - Add `content/blog/<slug>.md` with front matter: `title`, `description`, `date` (YYYY-MM-DD), and optionally `updated`, `tags` and `draft`.
+  - Drafts render only in dev.
+  - Posts flow automatically to /blog, the home Writing section, RSS and the sitemap.
+  - Styles are in `.prose-post` in `globals.css`.
+  - External articles (Medium) are a separate list (`externalWriting` in `lib/data.ts`), are never mixed with own posts, and are not in RSS.
 - **Cursor:** uses event delegation. Anything matching `a, button, .interactive, [data-cursor]` enlarges the ring, and `data-cursor="Label"` shows a labelled pill.
 - **Identity and domain:** change them in `lib/site.ts` only.
 - **OG image:** repeats the hero (name, "backend heavy", the Redis path, 800 → 300 ms). Keep the two in sync.
 - **External links:** use `target="_blank" rel="noopener noreferrer"`.
 - **Newsletter:** don't add a signup form without a real provider behind it. RSS is the current subscribe path.
-- **Branches:** v1 of the redesign is saved on the temporary branch `temp/redesign-v1`. v2 is on `redesign-v2`.
+- **History:** commit 2c30b01 holds the rejected v1 redesign (midnight/amber, wave hero); v2 (this design) is on `main`.

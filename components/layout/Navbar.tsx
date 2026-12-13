@@ -9,14 +9,14 @@ import { openPalette } from "@/components/ui/CommandPalette";
 import { site } from "@/lib/site";
 
 const links = [
-  { href: "/#work", id: "work", label: "Work" },
   { href: "/#experience", id: "experience", label: "Experience" },
+  { href: "/#work", id: "work", label: "Work" },
   { href: "/#stack", id: "stack", label: "Stack" },
-  { href: "/blog", id: "blog", label: "Writing" },
+  { href: "/blog", id: "blog", label: "Blog" },
   { href: "/#contact", id: "contact", label: "Contact" },
 ];
 
-const SECTIONS = ["work", "experience", "stack", "writing", "contact"];
+const SECTIONS = ["experience", "work", "stack", "writing", "contact"];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -39,7 +39,7 @@ export default function Navbar() {
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) setSection(e.target.id);
-          else if (e.target.id === "work" && e.boundingClientRect.top > 0) setSection(null);
+          else if (e.target.id === SECTIONS[0] && e.boundingClientRect.top > 0) setSection(null);
         }
       },
       { rootMargin: "-45% 0px -50% 0px" },

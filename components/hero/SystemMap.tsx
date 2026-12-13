@@ -16,12 +16,12 @@ function Inspector({ node, id, className = "" }: { node: SysNode; id: string; cl
       <p className="num text-xs text-accent">{node.tech}</p>
       <p className="mt-1.5 font-medium text-fg">{node.title}</p>
       <p className="mt-1 text-sm leading-relaxed text-muted">{node.body}</p>
-      {node.project && (
+      {node.link && (
         <a
-          href={`#project-${node.project.slug}`}
+          href={node.link.href}
           className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm text-fg transition-colors hover:border-accent/60"
         >
-          {node.project.name}
+          {node.link.label}
           <ArrowDown size={14} aria-hidden />
         </a>
       )}

@@ -2,7 +2,6 @@
 // from server and client components alike.
 
 export type VisualKey =
-  | "trading"
   | "memoryos"
   | "miniurl"
   | "menpack"
@@ -23,18 +22,6 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-  {
-    slug: "kimbly-trading",
-    name: "Trading platform",
-    context: "Kimbly Labs, 2026",
-    summary: "Order execution that got almost three times faster.",
-    description:
-      "Algorithmic trading backends wired to 3 broker APIs, executing orders across 10+ instruments. Redis caching, query tuning and Linux deployment work cut average execution latency from 800 ms to 300 ms.",
-    metric: { value: "300 ms", label: "average order execution, down from 800 ms" },
-    tags: ["Python", "Flask", "Redis", "MySQL", "Linux"],
-    links: { live: "https://www.kimbly.in/" },
-    visual: "trading",
-  },
   {
     slug: "memoryos",
     name: "MemoryOS",
@@ -178,12 +165,26 @@ export const usage: Record<string, string[]> = (() => {
   for (const p of projects) {
     for (const t of p.tags) (map[t] ??= []).push(p.name);
   }
-  // Roles without project entries
+  // Work done in jobs (not listed under personal projects)
+  for (const t of ["Python", "Flask", "Redis", "MySQL", "Linux", "REST APIs"]) {
+    (map[t] ??= []).unshift("Kimbly Labs");
+  }
   (map["Next.js"] ??= []).push("Ritz Media World");
   (map["Node.js"] ??= []).push("Ritz Media World", "To-Let Globe");
   (map["MySQL"] ??= []).push("Ritz Media World");
   (map["Python"] ??= []).push("Ritz Media World ETL");
-  (map["REST APIs"] ??= []).push("Every role so far");
+  (map["REST APIs"] ??= []).push("Ritz Media World", "To-Let Globe");
   (map["React"] ??= []).push("MiniUrl", "AlgoVisual");
   return map;
 })();
+
+/** Articles published elsewhere. Kept separate from on-site blog posts (content/blog). */
+export type ExternalArticle = { title: string; url: string; outlet: string };
+
+export const externalWriting: ExternalArticle[] = [
+  {
+    title: "How to create a programming language from scratch",
+    url: "https://medium.com/@dkskp2005/how-to-create-a-programming-language-from-scratch-26c8d5af7137",
+    outlet: "Medium",
+  },
+];

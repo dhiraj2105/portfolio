@@ -78,13 +78,13 @@ export default function Work() {
   const current = projects[active];
 
   return (
-    <section id="work" aria-labelledby="work-title" className="relative py-28 md:py-40">
+    <section id="work" aria-labelledby="work-title" className="relative border-t border-line py-28 md:py-40">
       <div className="container-page">
         <SectionHeader
           id="work-title"
           route="/work"
           title="Selected work"
-          intro="Production systems and open-source tools, each with the number that mattered most."
+          intro="Personal projects I designed, built and shipped on my own, each with the number that mattered most."
         />
 
         <div className="mt-16 grid grid-cols-[minmax(0,1fr)] gap-16 lg:mt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">

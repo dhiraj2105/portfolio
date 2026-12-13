@@ -11,51 +11,6 @@ import type { VisualKey } from "@/lib/data";
 const frame = "relative h-full w-full overflow-hidden bg-[#0a0a0a] p-5 md:p-7 text-[13px]";
 const panel = "rounded-xl border border-line bg-canvas/60";
 
-function TradingVisual() {
-  const rows = [
-    ["09:15:02.114", "NIFTY FUT", "BUY", "312 ms"],
-    ["09:15:02.471", "BANKNIFTY", "SELL", "287 ms"],
-    ["09:15:03.020", "RELIANCE", "BUY", "301 ms"],
-    ["09:15:03.388", "INFY", "BUY", "296 ms"],
-    ["09:15:03.912", "HDFCBANK", "SELL", "309 ms"],
-    ["09:15:04.240", "TCS", "BUY", "284 ms"],
-  ];
-  const bars = [0.9, 0.75, 0.55, 0.42, 0.38, 0.36, 0.4, 0.35, 0.33, 0.37, 0.34, 0.32];
-  return (
-    <div className={`${frame} grid grid-rows-[auto_1fr] gap-4`}>
-      <div className={`${panel} p-4`}>
-        <div className="flex items-baseline justify-between">
-          <span className="text-muted">Execution latency, last 12 deploys</span>
-          <span className="num text-accent">−62%</span>
-        </div>
-        <div className="mt-4 flex h-20 items-end gap-1.5">
-          {bars.map((b, i) => (
-            <div
-              key={i}
-              className={`flex-1 rounded-sm ${i < 3 ? "bg-muted/40" : "bg-accent/80"}`}
-              style={{ height: `${b * 100}%` }}
-            />
-          ))}
-        </div>
-      </div>
-      <div className={`${panel} relative overflow-hidden`}>
-        <div className="absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-[#0a0a0a] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
-        <div className="num animate-[ticker_9s_linear_infinite] px-4 py-2">
-          {[...rows, ...rows].map(([t, sym, side, lat], i) => (
-            <div key={i} className="grid grid-cols-[1.3fr_1fr_0.6fr_0.7fr] gap-2 border-b border-line/50 py-2.5 text-[12px]">
-              <span className="text-muted">{t}</span>
-              <span className="text-fg">{sym}</span>
-              <span className={side === "BUY" ? "text-cool" : "text-accent"}>{side}</span>
-              <span className="text-right text-fg/80">{lat}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function MemoryOSVisual() {
   const pts = [
     [12, 20], [22, 64], [30, 34], [38, 78], [46, 18], [52, 52], [60, 30],
@@ -237,7 +192,6 @@ function AlgoVisualVisual() {
 }
 
 export const visuals: Record<VisualKey, () => React.JSX.Element> = {
-  trading: TradingVisual,
   memoryos: MemoryOSVisual,
   miniurl: MiniUrlVisual,
   menpack: MenPackVisual,

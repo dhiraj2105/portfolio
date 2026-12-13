@@ -19,8 +19,8 @@ export type SysNode = {
   tech: string;
   title: string;
   body: string;
-  /** Anchor of related project in #work, if any. */
-  project?: { slug: string; name: string };
+  /** Where this is shown in more detail: a project card or the experience section. */
+  link?: { href: string; label: string };
 };
 
 export const nodes: SysNode[] = [
@@ -29,56 +29,56 @@ export const nodes: SysNode[] = [
     tech: "Next.js, React, TailwindCSS",
     title: "Interfaces",
     body: "Responsive Next.js frontends. At Ritz Media World my work made pages load 15% faster.",
-    project: { slug: "algovisual", name: "AlgoVisual" },
+    link: { href: "#project-algovisual", label: "AlgoVisual" },
   },
   {
     id: "nginx", label: "Nginx", x: 26, y: 40,
     tech: "Nginx, AWS EC2, systemd, HTTPS",
     title: "Edge and deployment",
     body: "Reverse proxy, TLS, CORS, auto-restart and logging for MiniUrl on EC2 and RDS.",
-    project: { slug: "miniurl", name: "MiniUrl" },
+    link: { href: "#project-miniurl", label: "MiniUrl" },
   },
   {
     id: "api", label: "API", x: 46, y: 40,
     tech: "Node.js, Flask, Spring Boot",
     title: "APIs",
     body: "REST APIs in three ecosystems, with JWT auth and per-client rate limiting up to 100 req/s.",
-    project: { slug: "myapi", name: "MyAPI" },
+    link: { href: "#project-myapi", label: "MyAPI" },
   },
   {
     id: "redis", label: "Redis", x: 68, y: 13,
     tech: "Redis",
     title: "Caching",
     body: "Took order execution at Kimbly Labs from 800 ms to 300 ms, and cut MiniUrl database reads by about 40%.",
-    project: { slug: "kimbly-trading", name: "Trading platform" },
+    link: { href: "#experience", label: "Kimbly Labs" },
   },
   {
     id: "db", label: "PostgreSQL", x: 68, y: 40,
     tech: "PostgreSQL, pgvector, MySQL, MongoDB",
     title: "Data",
     body: "Vector search over 10K+ embeddings for MemoryOS, and an ETL migration of 2K+ records at 99.9% accuracy.",
-    project: { slug: "memoryos", name: "MemoryOS" },
+    link: { href: "#project-memoryos", label: "MemoryOS" },
   },
   {
     id: "queue", label: "Queue", x: 68, y: 67,
     tech: "Python, CI/CD pipelines",
     title: "Async work",
     body: "Background jobs and pipelines: ETL in Python, plus automated release pipelines for Men-Pack.",
-    project: { slug: "men-pack", name: "Men-Pack" },
+    link: { href: "#project-men-pack", label: "Men-Pack" },
   },
   {
     id: "worker", label: "Workers", x: 89, y: 67,
     tech: "Python, Flask, MySQL",
     title: "Execution",
     body: "Automated order execution across 10+ trading instruments at Kimbly Labs.",
-    project: { slug: "kimbly-trading", name: "Trading platform" },
+    link: { href: "#experience", label: "Kimbly Labs" },
   },
   {
     id: "broker", label: "Brokers", x: 89, y: 13,
     tech: "WebSockets, REST",
     title: "Broker APIs",
     body: "Three broker integrations behind one execution layer.",
-    project: { slug: "kimbly-trading", name: "Trading platform" },
+    link: { href: "#experience", label: "Kimbly Labs" },
   },
 ];
 

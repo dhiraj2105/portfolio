@@ -9,8 +9,8 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Work />
       <Experience />
+      <Work />
       <Stack />
       <Writing />
       <Contact />

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Rss } from "lucide-react";
 
-import PostList from "@/components/blog/PostList";
+import { ExternalList, PostList } from "@/components/blog/PostList";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { sortedPosts } from "@/lib/posts";
+import { getAllPosts } from "@/lib/blog";
+import { externalWriting } from "@/lib/data";
 
 export default function Writing() {
-  const latest = sortedPosts().slice(0, 3);
+  const latest = getAllPosts().slice(0, 3);
 
   return (
     <section id="writing" aria-labelledby="writing-title" className="border-t border-line py-28 md:py-36">
@@ -23,7 +24,7 @@ export default function Writing() {
               href="/blog"
               className="inline-flex items-center rounded-full border border-line px-4 py-2 text-sm text-fg transition-colors hover:border-muted/60"
             >
-              All writing
+              Go to the blog
             </Link>
             <a
               href="/blog/rss.xml"
@@ -34,8 +35,14 @@ export default function Writing() {
           </div>
         </div>
 
-        <div className="reveal">
+        <div className="reveal space-y-12">
           <PostList posts={latest} />
+          {externalWriting.length > 0 && (
+            <div>
+              <h3 className="mb-3 text-sm text-muted">Published elsewhere</h3>
+              <ExternalList items={externalWriting} />
+            </div>
+          )}
         </div>
       </div>
     </section>

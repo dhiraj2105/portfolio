@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { posts } from "@/lib/posts";
+import { getAllPosts } from "@/lib/blog";
 import { absoluteUrl } from "@/lib/site";
 
 // Add new top-level routes here. Blog posts are added automatically.
@@ -16,12 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
-  // On-site posts only; external ones belong to their host's sitemap.
-  const onSite = posts
-    .filter((p) => !p.external)
+  const onSite = getAllPosts()
+    .filter((p) => !p.draft)
     .map((p) => ({
       url: absoluteUrl(`/blog/${p.slug}`),
-      lastModified: p.date ? new Date(p.date) : new Date(),
+      lastModified: new Date(`${p.updated ?? p.date}T00:00:00Z`),
       changeFrequency: "yearly" as const,
       priority: 0.6,
     }));

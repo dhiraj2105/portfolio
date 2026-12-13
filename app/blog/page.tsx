@@ -1,8 +1,9 @@
 import { Rss } from "lucide-react";
 
-import PostList from "@/components/blog/PostList";
+import { ExternalList, PostList } from "@/components/blog/PostList";
 import { JsonLd, personId } from "@/components/seo/JsonLd";
-import { sortedPosts, postUrl } from "@/lib/posts";
+import { getAllPosts } from "@/lib/blog";
+import { externalWriting } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -10,13 +11,13 @@ const description =
   "Writing by Dhiraj Kumar on backend systems, performance and building software from first principles.";
 
 export const metadata = createMetadata({
-  title: "Writing",
+  title: "Blog",
   description,
   path: "/blog",
 });
 
 export default function BlogIndex() {
-  const list = sortedPosts();
+  const posts = getAllPosts();
 
   return (
     <section className="container-page pb-28 pt-36 md:pb-40 md:pt-44">
@@ -26,15 +27,16 @@ export default function BlogIndex() {
           "@type": "Blog",
           "@id": absoluteUrl("/blog#blog"),
           url: absoluteUrl("/blog"),
-          name: `${site.name}, writing`,
+          name: `${site.name}, blog`,
           description,
           author: { "@id": personId },
-          blogPost: list.map((p) => ({
+          blogPost: posts.map((p) => ({
             "@type": "BlogPosting",
             headline: p.title,
             description: p.description,
-            url: postUrl(p),
-            ...(p.date && { datePublished: p.date }),
+            url: absoluteUrl(`/blog/${p.slug}`),
+            datePublished: p.date,
+            ...(p.updated && { dateModified: p.updated }),
             author: { "@id": personId },
           })),
         }}
@@ -42,7 +44,7 @@ export default function BlogIndex() {
 
       <p className="route rise" aria-hidden>/blog</p>
       <h1 className="type-hero rise mt-6" style={{ "--i": 1 } as React.CSSProperties}>
-        Writing
+        Blog
       </h1>
       <div className="rise mt-8 flex flex-wrap items-end justify-between gap-6" style={{ "--i": 2 } as React.CSSProperties}>
         <p className="max-w-xl text-lg text-muted">{description}</p>
@@ -55,8 +57,17 @@ export default function BlogIndex() {
       </div>
 
       <div className="rise mt-16" style={{ "--i": 3 } as React.CSSProperties}>
-        <PostList posts={list} />
+        <PostList posts={posts} />
       </div>
+
+      {externalWriting.length > 0 && (
+        <div className="mt-24">
+          <h2 className="text-sm text-muted">Published elsewhere</h2>
+          <div className="mt-3">
+            <ExternalList items={externalWriting} />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
