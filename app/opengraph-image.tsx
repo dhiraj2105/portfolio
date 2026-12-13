@@ -2,33 +2,30 @@ import { ImageResponse } from "next/og";
 
 import { site } from "@/lib/site";
 
-export const alt = `${site.name}, software developer. I make slow systems fast.`;
+export const alt = `${site.name}, full-stack software developer, backend heavy`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Deterministic "signal traces" drawn as SVG so the card echoes the hero.
-function traces() {
-  const lines: string[] = [];
-  for (let i = 0; i < 18; i++) {
-    const y = 60 + i * 28;
-    let d = `M 560 ${y}`;
-    for (let x = 560; x <= 1200; x += 20) {
-      const t = (x - 560) / 640;
-      const amp = 4 + t * 18;
-      const off =
-        Math.sin(x * 0.021 + i * 0.9) * amp +
-        Math.sin(x * 0.053 + i * 1.7) * amp * 0.5;
-      d += ` L ${x} ${(y + off).toFixed(1)}`;
-    }
-    const hot = i % 5 === 2;
-    lines.push(
-      `<path d="${d}" fill="none" stroke="${hot ? "#FFB23F" : "#5264B8"}" stroke-opacity="${hot ? 0.9 : 0.55}" stroke-width="2"/>`,
-    );
-  }
-  return `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">${lines.join("")}</svg>`,
-  )}`;
-}
+const chip = (label: string, on = false) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "10px 16px",
+      borderRadius: 10,
+      border: `1px solid ${on ? "rgba(88,242,154,0.6)" : "#222"}`,
+      background: on ? "#131313" : "#0a0a0a",
+      color: on ? "#f5f5f5" : "#8a8a8a",
+      fontSize: 22,
+    }}
+  >
+    <div style={{ width: 9, height: 9, borderRadius: 99, background: on ? "#58f29a" : "#4d4d4d" }} />
+    {label}
+  </div>
+);
+
+const wire = <div style={{ width: 34, height: 1, background: "#2a2a2a" }} />;
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -38,34 +35,42 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          position: "relative",
-          background: "#0B1020",
-          color: "#ECE6DA",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "72px 80px",
+          background: "#050505",
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          color: "#f5f5f5",
           fontFamily: "sans-serif",
         }}
       >
-        <img src={traces()} width={1200} height={630} alt="" style={{ position: "absolute", inset: 0 }} />
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            padding: "72px 80px",
-            width: "100%",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, color: "#8F97AE" }}>
-            <div style={{ width: 12, height: 12, borderRadius: 999, background: "#FFB23F" }} />
-            {site.name}
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, color: "#8a8a8a" }}>
+          <div style={{ width: 12, height: 12, borderRadius: 99, background: "#58f29a" }} />
+          Software Developer at {site.employer.name}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 132, fontWeight: 700, lineHeight: 0.9, letterSpacing: "-0.06em" }}>
+            Dhiraj Kumar
           </div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 108, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.05em" }}>
-            <span>I make slow</span>
-            <span style={{ color: "#8F97AE" }}>systems fast.</span>
+          <div style={{ marginTop: 28, fontSize: 40, color: "#8a8a8a", letterSpacing: "-0.02em" }}>
+            Full-stack software developer, backend heavy.
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#8F97AE" }}>
-            <span>Software developer, Kimbly Labs</span>
-            <span style={{ color: "#FFB23F" }}>800 ms → 300 ms</span>
-          </div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {chip("Browser")}
+          {wire}
+          {chip("Nginx")}
+          {wire}
+          {chip("API")}
+          {wire}
+          {chip("Redis", true)}
+          {wire}
+          {chip("PostgreSQL")}
+          <div style={{ marginLeft: "auto", fontSize: 24, color: "#58f29a" }}>800 → 300 ms</div>
         </div>
       </div>
     ),

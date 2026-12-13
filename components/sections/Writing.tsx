@@ -1,49 +1,42 @@
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { Rss } from "lucide-react";
 
-import { writing } from "@/lib/data";
-import { site } from "@/lib/site";
+import PostList from "@/components/blog/PostList";
+import SectionHeader from "@/components/ui/SectionHeader";
+import { sortedPosts } from "@/lib/posts";
 
-// Placeholder for the future blog: when posts live on this site, list the
-// latest ones here and link to /blog.
 export default function Writing() {
+  const latest = sortedPosts().slice(0, 3);
+
   return (
     <section id="writing" aria-labelledby="writing-title" className="border-t border-line py-28 md:py-36">
-      <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
         <div>
-          <h2 id="writing-title" className="type-h2">Writing</h2>
-          <p className="mt-5 max-w-sm text-slate">
-            Notes on building things from first principles. Longer posts will
-            live here soon; for now they&apos;re on{" "}
-            <a href={site.links.medium} target="_blank" rel="noopener noreferrer" className="link-underline text-bone">
-              Medium
+          <SectionHeader
+            id="writing-title"
+            route="/blog"
+            title="Writing"
+            intro="Notes on backend systems and building things from first principles."
+          />
+          <div className="reveal mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/blog"
+              className="inline-flex items-center rounded-full border border-line px-4 py-2 text-sm text-fg transition-colors hover:border-muted/60"
+            >
+              All writing
+            </Link>
+            <a
+              href="/blog/rss.xml"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted transition-colors hover:text-fg"
+            >
+              <Rss size={14} aria-hidden /> RSS
             </a>
-            .
-          </p>
+          </div>
         </div>
 
-        <ul className="divide-y divide-line border-y border-line">
-          {writing.map((a) => (
-            <li key={a.url}>
-              <a
-                href={a.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-6 py-7"
-              >
-                <span>
-                  <span className="block text-sm text-slate">{a.outlet}</span>
-                  <span className="mt-1 block font-display text-2xl font-semibold tracking-tight transition-colors group-hover:text-amber md:text-3xl">
-                    {a.title}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  aria-hidden
-                  className="shrink-0 text-slate transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-amber"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="reveal">
+          <PostList posts={latest} />
+        </div>
       </div>
     </section>
   );

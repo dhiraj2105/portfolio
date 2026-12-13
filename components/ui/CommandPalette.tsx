@@ -31,7 +31,12 @@ type Item = {
 };
 
 const scrollTo = (id: string) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const el = document.getElementById(id);
+  if (!el) {
+    window.location.assign(`/#${id}`); // on another route, e.g. /blog
+    return;
+  }
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", `#${id}`);
 };
 
@@ -52,7 +57,7 @@ export default function CommandPalette() {
       { id: "work", label: "Selected work", group: "Go to", icon: Layers, run: () => scrollTo("work"), keywords: "projects portfolio" },
       { id: "experience", label: "Experience", group: "Go to", icon: Briefcase, run: () => scrollTo("experience"), keywords: "jobs career kimbly" },
       { id: "stack", label: "Stack", group: "Go to", icon: Hash, run: () => scrollTo("stack"), keywords: "skills tech" },
-      { id: "writing", label: "Writing", group: "Go to", icon: PenLine, run: () => scrollTo("writing"), keywords: "blog articles" },
+      { id: "writing", label: "Writing", group: "Go to", icon: PenLine, run: () => window.location.assign("/blog"), keywords: "blog articles rss" },
       { id: "contact", label: "Contact", group: "Go to", icon: Send, run: () => scrollTo("contact"), keywords: "hire email" },
       {
         id: "copy-email",
@@ -163,13 +168,13 @@ export default function CommandPalette() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            <div className="absolute inset-0 bg-ink/70 backdrop-blur-sm" onClick={close} />
+            <div className="absolute inset-0 bg-canvas/70 backdrop-blur-sm" onClick={close} />
 
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label="Command menu"
-              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
+              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
               initial={{ y: 12, scale: 0.98 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 8, scale: 0.98 }}
@@ -177,7 +182,7 @@ export default function CommandPalette() {
               onKeyDown={onKeyDown}
             >
               <div className="flex items-center gap-3 border-b border-line px-4">
-                <Search size={16} className="shrink-0 text-slate" aria-hidden />
+                <Search size={16} className="shrink-0 text-muted" aria-hidden />
                 <input
                   ref={inputRef}
                   value={query}
@@ -186,7 +191,7 @@ export default function CommandPalette() {
                     setActive(0);
                   }}
                   placeholder="Jump to a section or run an action"
-                  className="h-14 w-full bg-transparent text-[15px] text-bone placeholder:text-slate focus:outline-none"
+                  className="h-14 w-full bg-transparent text-[15px] text-fg placeholder:text-muted focus:outline-none"
                   role="combobox"
                   aria-expanded="true"
                   aria-controls="palette-list"
@@ -197,7 +202,7 @@ export default function CommandPalette() {
 
               <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
                 {results.length === 0 && (
-                  <li className="px-3 py-8 text-center text-sm text-slate">
+                  <li className="px-3 py-8 text-center text-sm text-muted">
                     Nothing matches “{query}”. Try “email” or “work”.
                   </li>
                 )}
@@ -207,7 +212,7 @@ export default function CommandPalette() {
                   return (
                     <li key={item.id} role="presentation">
                       {header && (
-                        <div className="px-3 pb-1 pt-3 text-xs text-slate" role="presentation">
+                        <div className="px-3 pb-1 pt-3 text-xs text-muted" role="presentation">
                           {header}
                         </div>
                       )}
@@ -218,10 +223,10 @@ export default function CommandPalette() {
                         onMouseMove={() => setActive(i)}
                         onClick={() => run(item)}
                         className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] transition-colors ${
-                          i === active ? "bg-line/70 text-bone" : "text-bone/80"
+                          i === active ? "bg-line/70 text-fg" : "text-fg/80"
                         }`}
                       >
-                        <Icon size={16} className={i === active ? "text-amber" : "text-slate"} aria-hidden />
+                        <Icon size={16} className={i === active ? "text-accent" : "text-muted"} aria-hidden />
                         {item.label}
                       </div>
                     </li>
@@ -229,7 +234,7 @@ export default function CommandPalette() {
                 })}
               </ul>
 
-              <div className="flex items-center gap-4 border-t border-line px-4 py-2.5 text-xs text-slate">
+              <div className="flex items-center gap-4 border-t border-line px-4 py-2.5 text-xs text-muted">
                 <span className="flex items-center gap-1.5"><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> move</span>
                 <span className="flex items-center gap-1.5"><kbd className="kbd">↵</kbd> select</span>
               </div>
@@ -245,7 +250,7 @@ export default function CommandPalette() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="rounded-full border border-line bg-panel px-4 py-2 text-sm text-bone"
+              className="rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg"
             >
               {toast}
             </motion.div>

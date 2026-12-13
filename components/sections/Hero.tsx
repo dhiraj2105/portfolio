@@ -1,76 +1,72 @@
 import { ArrowDown, FileText } from "lucide-react";
 
-import SignalField from "@/components/webgl/SignalFieldLazy";
-import LatencyReadout from "./LatencyReadout";
+import SystemMap from "@/components/hero/SystemMap";
 import { site } from "@/lib/site";
 
-// Entrance is pure CSS (.rise) so the headline paints before hydration
-// and doesn't hold back LCP.
+const rise = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
+// Text entrance is pure CSS (.rise) so it paints before hydration.
 export default function Hero() {
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28 md:pt-32"
-    >
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_80%_40%,rgba(123,147,255,0.10),transparent_70%)]" />
-        <SignalField />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
-      </div>
+    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 pb-20 md:pt-32 md:pb-24 lg:min-h-[100svh] lg:flex lg:items-center">
+      <div aria-hidden className="grid-fade absolute inset-0 -z-10" />
+      <div
+        aria-hidden
+        className="absolute -top-40 right-[-10%] -z-10 h-[640px] w-[640px] rounded-full bg-[radial-gradient(closest-side,rgba(88,242,154,0.10),transparent)] blur-2xl"
+      />
 
-      <div className="container-page flex flex-1 flex-col justify-center pb-16">
-        <p className="rise text-[15px] text-slate" style={{ "--i": 0 } as React.CSSProperties}>
-          {site.name}, software developer at{" "}
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
           <a
             href={site.employer.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="link-underline text-bone"
+            className="rise inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 py-1.5 pl-3 pr-4 text-sm text-muted transition-colors hover:text-fg"
+            style={rise(0)}
           >
-            {site.employer.name}
+            <span className="relative flex h-2 w-2" aria-hidden>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 [animation-duration:2.4s]" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+            </span>
+            Software Developer at {site.employer.name}
           </a>
-        </p>
 
-        <h1 id="hero-title" className="type-hero mt-6 max-w-[11ch]">
-          <span className="rise block" style={{ "--i": 1 } as React.CSSProperties}>
-            I make slow
-          </span>
-          <span className="rise block text-slate" style={{ "--i": 2 } as React.CSSProperties}>
-            systems fast.
-          </span>
-        </h1>
+          <h1 id="hero-title" className="type-hero mt-8">
+            <span className="rise block" style={rise(1)}>Dhiraj</span>
+            <span className="rise block" style={rise(2)}>Kumar</span>
+          </h1>
 
-        <div className="mt-10 grid items-end gap-10 lg:grid-cols-[1fr_auto]">
-          <div className="rise max-w-xl" style={{ "--i": 3 } as React.CSSProperties}>
-            <p className="text-lg leading-relaxed text-slate md:text-xl">
-              I build backend infrastructure for trading platforms, APIs and
-              LLM tooling: the caching, queries and deployments that decide
-              whether a product feels instant.
-            </p>
+          <p className="rise mt-8 max-w-[34ch] text-xl leading-snug text-fg md:text-[1.4rem]" style={rise(3)}>
+            Full-stack software developer, backend heavy.
+          </p>
+          <p className="rise mt-4 max-w-[46ch] text-muted" style={rise(3)}>
+            I build the APIs, caches, queues and deployments that make products
+            fast, and the interfaces on top of them. Right now that means
+            trading systems where every millisecond shows.
+          </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#work"
-                className="group inline-flex items-center gap-2 rounded-full bg-bone px-5 py-3 text-[15px] font-medium text-ink transition-transform duration-300 hover:-translate-y-0.5"
-              >
-                See selected work
-                <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
-              </a>
-              <a
-                href={site.resume}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-bone transition-colors hover:border-slate/60"
-              >
-                <FileText size={16} aria-hidden />
-                Résumé
-              </a>
-            </div>
+          <div className="rise mt-9 flex flex-wrap items-center gap-3" style={rise(4)}>
+            <a
+              href="#work"
+              className="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-[15px] font-medium text-canvas transition-transform duration-300 hover:-translate-y-0.5"
+            >
+              View work
+              <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
+            </a>
+            <a
+              href={site.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-fg transition-colors hover:border-muted/60"
+            >
+              <FileText size={16} aria-hidden />
+              Résumé
+            </a>
           </div>
+        </div>
 
-          <div className="rise" style={{ "--i": 4 } as React.CSSProperties}>
-            <LatencyReadout />
-          </div>
+        <div className="rise" style={rise(3)}>
+          <SystemMap />
         </div>
       </div>
     </section>

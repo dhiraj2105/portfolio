@@ -19,14 +19,15 @@ export default function Contact() {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,178,63,0.12),transparent)]"
+        className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(88,242,154,0.10),transparent)]"
       />
-      <div className="container-page relative">
-        <h2 id="contact-title" className="type-hero max-w-[12ch]">
+      <div className="container-page relative reveal">
+        <p className="route" aria-hidden>/contact</p>
+        <h2 id="contact-title" className="type-hero mt-6 max-w-[12ch]">
           Got a system that should be faster?
         </h2>
 
-        <p className="mt-8 max-w-xl text-lg text-slate md:text-xl">
+        <p className="mt-8 max-w-xl text-lg text-muted md:text-xl">
           I&apos;m open to backend and full-stack roles, and to projects in
           trading infrastructure, APIs and LLM tooling. Email is the quickest
           way to reach me.
@@ -35,7 +36,7 @@ export default function Contact() {
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <a
             href={`mailto:${site.email}`}
-            className="group inline-flex items-center gap-2 rounded-full bg-amber px-6 py-3.5 text-[15px] font-medium text-ink transition-transform duration-300 hover:-translate-y-0.5"
+            className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[15px] font-medium text-canvas transition-transform duration-300 hover:-translate-y-0.5"
           >
             <Mail size={16} aria-hidden />
             {site.email}
@@ -45,18 +46,18 @@ export default function Contact() {
 
         <ul className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {elsewhere.map((l) => (
-            <li key={l.label} className="bg-ink">
+            <li key={l.label} className="bg-canvas">
               <a
                 href={l.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between px-6 py-5 text-bone transition-colors hover:bg-panel"
+                className="group flex items-center justify-between px-6 py-5 text-fg transition-colors hover:bg-surface"
               >
                 {l.label}
                 <ArrowUpRight
                   size={18}
                   aria-hidden
-                  className="text-slate transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber"
+                  className="text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                 />
               </a>
             </li>

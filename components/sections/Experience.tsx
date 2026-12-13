@@ -1,66 +1,74 @@
+import SectionHeader from "@/components/ui/SectionHeader";
 import { achievements, education, experience } from "@/lib/data";
+import Timeline, { type Span } from "./Timeline";
 
+const monthIndex = (iso: string) => {
+  const [y, m] = iso.split("-").map(Number);
+  return y * 12 + (m - 1);
+};
+
+// Geometry is computed on the server (at build time) so the client never
+// recomputes "now" and hydration stays stable.
 export default function Experience() {
+  const now = new Date();
+  const nowIdx = now.getFullYear() * 12 + now.getMonth();
+  const start = Math.min(...experience.map((r) => monthIndex(r.from)));
+  const end = nowIdx + 1;
+  const total = end - start;
+
+  const spans: Span[] = experience.map((r) => {
+    const a = monthIndex(r.from);
+    const b = (r.to ? monthIndex(r.to) : nowIdx) + 1;
+    const months = b - a;
+    return {
+      ...r,
+      left: ((a - start) / total) * 100,
+      width: (months / total) * 100,
+      duration: `${months} mo${r.to ? "" : ", ongoing"}`,
+      current: !r.to,
+    };
+  });
+
+  const years: { label: string; left: number }[] = [];
+  for (let y = Math.floor(start / 12) + 1; y * 12 < end; y++) {
+    years.push({ label: String(y), left: ((y * 12 - start) / total) * 100 });
+  }
+
   return (
     <section id="experience" aria-labelledby="experience-title" className="border-t border-line py-28 md:py-40">
-      <div className="container-page grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-        <div>
-          <h2 id="experience-title" className="type-h2 lg:sticky lg:top-32">
-            Experience
-          </h2>
+      <div className="container-page">
+        <SectionHeader
+          id="experience-title"
+          route="/experience"
+          title="Experience"
+          intro="Laid out like a request trace: each role is a span on the same clock. Open one for the details."
+        />
+
+        <div className="reveal mt-16">
+          <Timeline spans={spans} years={years} />
         </div>
 
-        <div>
-          <ol className="relative border-l border-line">
-            {experience.map((role, i) => (
-              <li key={role.company} className="relative pb-14 pl-8 last:pb-0 md:pl-10">
-                <span
-                  aria-hidden
-                  className={`absolute -left-[5px] top-2 h-[9px] w-[9px] rounded-full border-2 ${
-                    i === 0 ? "border-amber bg-amber shadow-[0_0_0_4px_rgba(255,178,63,0.15)]" : "border-line bg-ink"
-                  }`}
-                />
-                <p className="num text-sm text-slate">
-                  <time>{role.start}</time> – <time>{role.end}</time>
-                </p>
-                <h3 className="mt-2 text-2xl font-semibold tracking-tight">
-                  {role.title}
-                  <span className="text-slate"> at {role.company}</span>
-                </h3>
-                <ul className="mt-4 max-w-[62ch] space-y-3 text-slate">
-                  {role.points.map((pt) => (
-                    <li key={pt} className="flex gap-3">
-                      <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-slate/60" />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-20 grid gap-10 border-t border-line pt-10 sm:grid-cols-2">
-            <div>
-              <h3 className="text-sm text-slate">Education</h3>
-              <ul className="mt-4 space-y-4">
-                {education.map((e) => (
-                  <li key={e.degree}>
-                    <p className="text-bone">{e.degree}</p>
-                    <p className="text-sm text-slate">
-                      {e.school}, <span className="num">{e.years}</span>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-sm text-slate">Recognition</h3>
-              <ul className="mt-4 space-y-2">
-                {achievements.map((a) => (
-                  <li key={a} className="text-bone">{a}</li>
-                ))}
-              </ul>
-            </div>
+        <div className="reveal mt-20 grid gap-10 border-t border-line pt-10 sm:grid-cols-2">
+          <div>
+            <h3 className="text-sm text-muted">Education</h3>
+            <ul className="mt-4 space-y-4">
+              {education.map((e) => (
+                <li key={e.degree}>
+                  <p className="text-fg">{e.degree}</p>
+                  <p className="text-sm text-muted">
+                    {e.school}, <span className="num">{e.years}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-sm text-muted">Recognition</h3>
+            <ul className="mt-4 space-y-2">
+              {achievements.map((a) => (
+                <li key={a} className="text-fg">{a}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

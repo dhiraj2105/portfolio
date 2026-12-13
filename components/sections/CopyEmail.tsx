@@ -23,9 +23,9 @@ export default function CopyEmail({ email }: { email: string }) {
           window.location.href = `mailto:${email}`;
         }
       }}
-      className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-bone transition-colors hover:border-slate/60"
+      className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-fg transition-colors hover:border-muted/60"
     >
-      {copied ? <Check size={16} className="text-amber" aria-hidden /> : <Copy size={16} aria-hidden />}
+      {copied ? <Check size={16} className="text-accent" aria-hidden /> : <Copy size={16} aria-hidden />}
       <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
     </button>
   );

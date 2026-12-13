@@ -1,68 +1,111 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { useEffect, useState } from "react";
 
 import { openPalette } from "@/components/ui/CommandPalette";
 import { site } from "@/lib/site";
 
 const links = [
-  { href: "/#work", label: "Work" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/#stack", label: "Stack" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/#work", id: "work", label: "Work" },
+  { href: "/#experience", id: "experience", label: "Experience" },
+  { href: "/#stack", id: "stack", label: "Stack" },
+  { href: "/blog", id: "blog", label: "Writing" },
+  { href: "/#contact", id: "contact", label: "Contact" },
 ];
 
+const SECTIONS = ["work", "experience", "stack", "writing", "contact"];
+
 export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
   const [scrolled, setScrolled] = useState(false);
+  const [section, setSection] = useState<string | null>(null);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const next = y > 24;
     if (next !== scrolled) setScrolled(next);
   });
 
+  // Track the section in view on the home page.
+  useEffect(() => {
+    if (!isHome) return;
+    const els = SECTIONS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setSection(e.target.id);
+          else if (e.target.id === "work" && e.boundingClientRect.top > 0) setSection(null);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [isHome]);
+
+  const route = isHome ? (section ? `/${section === "writing" ? "blog" : section}` : "/") : pathname;
+  const activeId = isHome ? (section === "writing" ? "blog" : section) : pathname.startsWith("/blog") ? "blog" : null;
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        scrolled
-          ? "border-b border-line/70 bg-ink/75 backdrop-blur-xl"
-          : "border-b border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ${
+        scrolled || !isHome ? "border-b border-line/80 bg-canvas/70 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className="container-page flex h-16 items-center justify-between md:h-[72px]">
-        <Link
-          href="/"
-          className="group flex items-center gap-2.5 font-display text-[17px] font-semibold tracking-tight"
-          aria-label={`${site.name}, home`}
-        >
-          <span className="relative flex h-2 w-2" aria-hidden>
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-60 [animation-duration:2.4s]" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-amber" />
+      <div className="container-page flex h-16 items-center justify-between md:h-[68px]">
+        <Link href="/" className="flex items-center gap-3" aria-label={`${site.name}, home`}>
+          <span className="text-[16px] font-semibold tracking-[-0.03em] text-fg">Dhiraj Kumar</span>
+          <span className="num hidden h-5 overflow-hidden text-[13px] text-muted sm:block" aria-hidden>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={route}
+                className="block"
+                initial={{ y: 12, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -12, opacity: 0 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <span className="text-dim">~</span>
+                <span className="text-accent">{route}</span>
+              </motion.span>
+            </AnimatePresence>
           </span>
-          Dhiraj Kumar
         </Link>
 
         <nav aria-label="Primary" className="flex items-center gap-1">
-          <ul className="hidden items-center gap-1 md:flex">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className="rounded-full px-3.5 py-2 text-sm text-slate transition-colors hover:text-bone"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
+          <ul className="hidden items-center gap-0.5 md:flex">
+            {links.map((l) => {
+              const on = activeId === l.id;
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    aria-current={on ? "page" : undefined}
+                    className={`relative rounded-full px-3.5 py-2 text-sm transition-colors ${on ? "text-fg" : "text-muted hover:text-fg"}`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 -z-10 rounded-full bg-raised"
+                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                    {l.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
 
           <button
             type="button"
             onClick={openPalette}
-            className="ml-2 hidden items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-slate transition-colors hover:border-slate/50 hover:text-bone md:flex"
+            className="ml-2 hidden items-center gap-2 rounded-full border border-line py-1.5 pl-3 pr-1.5 text-sm text-muted transition-colors hover:border-muted/50 hover:text-fg md:flex"
             aria-label="Open command menu"
             aria-keyshortcuts="Control+K Meta+K"
           >
@@ -72,7 +115,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={openPalette}
-            className="rounded-full border border-line px-4 py-2 text-sm text-bone md:hidden"
+            className="rounded-full border border-line px-4 py-2 text-sm text-fg md:hidden"
             aria-label="Open menu"
           >
             Menu
@@ -82,7 +125,7 @@ export default function Navbar() {
 
       <motion.div
         aria-hidden
-        className="absolute inset-x-0 bottom-[-1px] h-px origin-left bg-amber"
+        className="absolute inset-x-0 bottom-[-1px] h-px origin-left bg-accent/80"
         style={{ scaleX: progress }}
       />
     </header>

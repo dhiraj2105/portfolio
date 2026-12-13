@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
@@ -11,13 +11,6 @@ import CustomCursor from "@/components/ui/CustomCursor";
 import CommandPalette from "@/components/ui/CommandPalette";
 import { JsonLd, siteGraph } from "@/components/seo/JsonLd";
 import { site } from "@/lib/site";
-
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
-  axes: ["opsz", "wdth"],
-  display: "swap",
-});
 
 const sans = Geist({
   subsets: ["latin"],
@@ -46,9 +39,10 @@ export const metadata: Metadata = {
   applicationName: site.name,
   keywords: [
     "Dhiraj Kumar",
-    "Software Developer",
+    "Full Stack Software Developer",
+    "Backend Developer",
     "Backend Engineer",
-    "Full Stack Developer",
+    "Software Engineer",
     "Low latency systems",
     "Trading systems",
     "Node.js",
@@ -66,8 +60,7 @@ export const metadata: Metadata = {
   category: "Technology",
   alternates: {
     canonical: "/",
-    // Add when the blog / newsletter ship:
-    // types: { "application/rss+xml": "/blog/rss.xml" },
+    types: { "application/rss+xml": "/blog/rss.xml" },
   },
   robots: {
     index: true,
@@ -104,12 +97,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
     >
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-amber focus:px-4 focus:py-2 focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-canvas"
         >
           Skip to content
         </a>

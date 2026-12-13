@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Code2, Package } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import SectionHeader from "@/components/ui/SectionHeader";
 import Pausable from "@/components/project-visuals/Pausable";
 import { visuals } from "@/components/project-visuals/visuals";
 import { projects, type Project } from "@/lib/data";
@@ -13,7 +14,7 @@ const primaryHref = (p: Project) => p.links.live ?? p.links.package ?? p.links.c
 function ProjectLinks({ project }: { project: Project }) {
   const { live, code, package: pkg } = project.links;
   const cls =
-    "inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-sm text-bone transition-colors hover:border-amber/60 hover:text-amber";
+    "inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-sm text-fg transition-colors hover:border-accent/60 hover:text-accent";
   return (
     <div className="flex flex-wrap gap-2">
       {live && (
@@ -46,7 +47,7 @@ function VisualFrame({ project, className = "" }: { project: Project; className?
       data-cursor="Open"
       aria-label={`Open ${project.name}`}
       tabIndex={-1}
-      className={`block overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8)] ${className}`}
+      className={`block overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8)] ${className}`}
     >
       <Pausable className="h-full w-full">
         <Visual />
@@ -79,14 +80,14 @@ export default function Work() {
   return (
     <section id="work" aria-labelledby="work-title" className="relative py-28 md:py-40">
       <div className="container-page">
-        <div className="max-w-2xl">
-          <h2 id="work-title" className="type-h2">Selected work</h2>
-          <p className="mt-5 text-lg text-slate">
-            Production systems and open-source tools, each with the number that mattered most.
-          </p>
-        </div>
+        <SectionHeader
+          id="work-title"
+          route="/work"
+          title="Selected work"
+          intro="Production systems and open-source tools, each with the number that mattered most."
+        />
 
-        <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+        <div className="mt-16 grid grid-cols-[minmax(0,1fr)] gap-16 lg:mt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
           <ol className="space-y-24 lg:space-y-0">
             {projects.map((p, i) => (
               <li
@@ -103,21 +104,21 @@ export default function Work() {
                 >
                   <VisualFrame project={p} className="mb-8 aspect-[4/3] lg:hidden" />
 
-                  <p className="text-sm text-slate">{p.context}</p>
+                  <p className="text-sm text-muted">{p.context}</p>
                   <h3 id={`project-${p.slug}`} className="type-h3 mt-2">
                     {p.name}
                   </h3>
-                  <p className="mt-4 text-xl leading-snug text-bone">{p.summary}</p>
-                  <p className="mt-4 max-w-[60ch] text-slate">{p.description}</p>
+                  <p className="mt-4 text-xl leading-snug text-fg">{p.summary}</p>
+                  <p className="mt-4 max-w-[60ch] text-muted">{p.description}</p>
 
                   {p.metric && (
-                    <div className="mt-7 flex items-baseline gap-4 border-l-2 border-amber pl-4">
-                      <span className="num text-3xl font-medium text-amber">{p.metric.value}</span>
-                      <span className="text-sm text-slate">{p.metric.label}</span>
+                    <div className="mt-7 flex items-baseline gap-4 border-l-2 border-accent pl-4">
+                      <span className="num text-3xl font-medium text-accent">{p.metric.value}</span>
+                      <span className="text-sm text-muted">{p.metric.label}</span>
                     </div>
                   )}
 
-                  <p className="mt-6 text-sm text-slate">
+                  <p className="mt-6 text-sm text-muted">
                     <span className="sr-only">Built with </span>
                     {p.tags.join(", ")}
                   </p>
@@ -152,11 +153,11 @@ export default function Work() {
                   <span
                     key={p.slug}
                     className={`h-1 rounded-full transition-all duration-500 ${
-                      i === active ? "w-8 bg-amber" : "w-3 bg-line"
+                      i === active ? "w-8 bg-accent" : "w-3 bg-line"
                     }`}
                   />
                 ))}
-                <span className="ml-3 text-sm text-slate">{current.name}</span>
+                <span className="ml-3 text-sm text-muted">{current.name}</span>
               </div>
             </div>
           </div>

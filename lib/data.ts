@@ -110,6 +110,9 @@ export type Role = {
   company: string;
   start: string;
   end: string;
+  /** ISO months, used to draw the timeline. `to: null` means current. */
+  from: string;
+  to: string | null;
   points: string[];
 };
 
@@ -119,6 +122,8 @@ export const experience: Role[] = [
     company: "Kimbly Labs",
     start: "Jan 2026",
     end: "Now",
+    from: "2026-01",
+    to: null,
     points: [
       "Architected algorithmic trading platforms in Flask, Python, MySQL and Redis, integrated with 3 broker APIs for automated execution across 10+ instruments.",
       "Brought average order-execution latency from 800 ms to 300 ms with Redis caching, query optimization and Linux deployment tuning.",
@@ -129,6 +134,8 @@ export const experience: Role[] = [
     company: "Ritz Media World",
     start: "May 2025",
     end: "Jul 2025",
+    from: "2025-05",
+    to: "2025-07",
     points: [
       "Shipped features across Next.js, Node.js and MySQL; optimized queries for 20% faster API responses and 15% faster page loads.",
       "Built Python ETL pipelines that migrated 2K+ records at 99.9% accuracy with no critical downtime.",
@@ -139,6 +146,8 @@ export const experience: Role[] = [
     company: "To-Let Globe",
     start: "Dec 2024",
     end: "Feb 2025",
+    from: "2024-12",
+    to: "2025-02",
     points: [
       "Built APIs for a chatbot with context-aware routing, cutting bounce rate by 5%.",
       "Improved navigation flows for a 12% lift in user flow and engagement.",
@@ -178,15 +187,3 @@ export const usage: Record<string, string[]> = (() => {
   (map["React"] ??= []).push("MiniUrl", "AlgoVisual");
   return map;
 })();
-
-// Writing. When the blog ships, move posts to MDX/CMS and keep this as the
-// "external writing" list.
-export type Article = { title: string; url: string; outlet: string };
-
-export const writing: Article[] = [
-  {
-    title: "How to create a programming language from scratch",
-    url: "https://medium.com/@dkskp2005/how-to-create-a-programming-language-from-scratch-26c8d5af7137",
-    outlet: "Medium",
-  },
-];
