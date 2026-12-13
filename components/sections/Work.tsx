@@ -1,128 +1,167 @@
-import { ArrowUpRight, GitBranch } from "lucide-react";
+"use client";
 
-import Container from "../ui/Container";
-import FadeIn from "../ui/FadeIn";
-import SectionTitle from "../ui/SectionTitle";
-import Tag from "../ui/Tag";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Code2, Package } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import { projects } from "@/lib/data";
+import Pausable from "@/components/project-visuals/Pausable";
+import { visuals } from "@/components/project-visuals/visuals";
+import { projects, type Project } from "@/lib/data";
+
+const primaryHref = (p: Project) => p.links.live ?? p.links.package ?? p.links.code;
+
+function ProjectLinks({ project }: { project: Project }) {
+  const { live, code, package: pkg } = project.links;
+  const cls =
+    "inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-sm text-bone transition-colors hover:border-amber/60 hover:text-amber";
+  return (
+    <div className="flex flex-wrap gap-2">
+      {live && (
+        <a href={live} target="_blank" rel="noopener noreferrer" className={cls}>
+          Visit site <ArrowUpRight size={15} aria-hidden />
+        </a>
+      )}
+      {pkg && (
+        <a href={pkg} target="_blank" rel="noopener noreferrer" className={cls}>
+          <Package size={15} aria-hidden /> npm package
+        </a>
+      )}
+      {code && (
+        <a href={code} target="_blank" rel="noopener noreferrer" className={cls}>
+          <Code2 size={15} aria-hidden /> Source
+        </a>
+      )}
+    </div>
+  );
+}
+
+function VisualFrame({ project, className = "" }: { project: Project; className?: string }) {
+  const Visual = visuals[project.visual];
+  const href = primaryHref(project);
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-cursor="Open"
+      aria-label={`Open ${project.name}`}
+      tabIndex={-1}
+      className={`block overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8)] ${className}`}
+    >
+      <Pausable className="h-full w-full">
+        <Visual />
+      </Pausable>
+    </a>
+  );
+}
 
 export default function Work() {
+  const [active, setActive] = useState(0);
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            setActive(Number((e.target as HTMLElement).dataset.index));
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    itemRefs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const current = projects[active];
+
   return (
-    <section id="work" className="py-40">
-      <Container>
-        <FadeIn className="mb-24">
-          <SectionTitle
-            label="SELECTED WORK"
-            title={
-              <>
-                Systems engineered
-                <br />
-                for scale.
-              </>
-            }
-          />
-        </FadeIn>
+    <section id="work" aria-labelledby="work-title" className="relative py-28 md:py-40">
+      <div className="container-page">
+        <div className="max-w-2xl">
+          <h2 id="work-title" className="type-h2">Selected work</h2>
+          <p className="mt-5 text-lg text-slate">
+            Production systems and open-source tools, each with the number that mattered most.
+          </p>
+        </div>
 
-        <div className="space-y-32">
-          {projects.map((project, index) => {
-            const reverse = index % 2 !== 0;
-
-            return (
-              <FadeIn
-                key={project.id}
-                className="grid items-center gap-10 lg:grid-cols-12"
+        <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+          <ol className="space-y-24 lg:space-y-0">
+            {projects.map((p, i) => (
+              <li
+                key={p.slug}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                data-index={i}
+                className="flex flex-col justify-center lg:min-h-[78vh]"
               >
-                <div
-                  className={`
-                    lg:col-span-7
-                    ${reverse ? "order-1 lg:order-2" : ""}
-                  `}
+                <article
+                  aria-labelledby={`project-${p.slug}`}
+                  className={`transition-opacity duration-500 ${i === active ? "lg:opacity-100" : "lg:opacity-35"}`}
                 >
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    className="interactive block group"
-                  >
-                    <div
-                      className="
-                        relative
-                        aspect-[16/10]
-                        overflow-hidden
-                        border border-[#111]
-                        bg-[#090909]
-                      "
-                    >
-                      {project.visual}
+                  <VisualFrame project={p} className="mb-8 aspect-[4/3] lg:hidden" />
 
-                      <div
-                        className="
-                          absolute inset-0
-                          opacity-0
-                          transition-opacity
-                          duration-500
-                          group-hover:opacity-100
-                          bg-gradient-to-t
-                          from-black/40
-                          via-transparent
-                          to-transparent
-                        "
-                      />
-                    </div>
-                  </a>
-                </div>
-
-                <div
-                  className={`
-                    lg:col-span-5
-                    ${reverse ? "order-2 lg:order-1" : ""}
-                  `}
-                >
-                  <div className="font-mono text-sm text-zinc-500 mb-6">
-                    {project.id}
-                    {" / "}
-                    {project.category}
-                  </div>
-
-                  <h3 className="text-4xl font-black leading-tight">
-                    {project.title}
+                  <p className="text-sm text-slate">{p.context}</p>
+                  <h3 id={`project-${p.slug}`} className="type-h3 mt-2">
+                    {p.name}
                   </h3>
+                  <p className="mt-4 text-xl leading-snug text-bone">{p.summary}</p>
+                  <p className="mt-4 max-w-[60ch] text-slate">{p.description}</p>
 
-                  <p className="text-zinc-400 leading-relaxed mt-6">
-                    {project.description}
+                  {p.metric && (
+                    <div className="mt-7 flex items-baseline gap-4 border-l-2 border-amber pl-4">
+                      <span className="num text-3xl font-medium text-amber">{p.metric.value}</span>
+                      <span className="text-sm text-slate">{p.metric.label}</span>
+                    </div>
+                  )}
+
+                  <p className="mt-6 text-sm text-slate">
+                    <span className="sr-only">Built with </span>
+                    {p.tags.join(", ")}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 mt-8">
-                    {project.tags.map((tag) => (
-                      <Tag key={tag}>{tag}</Tag>
-                    ))}
+                  <div className="mt-6">
+                    <ProjectLinks project={p} />
                   </div>
+                </article>
+              </li>
+            ))}
+          </ol>
 
-                  <div className="flex items-center gap-6 mt-10">
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      className="interactive flex items-center gap-2 text-sm text-white hover:text-zinc-300 transition-colors"
-                    >
-                      LIVE
-                      <ArrowUpRight size={16} />
-                    </a>
+          <div className="hidden lg:block">
+            <div className="sticky top-28">
+              <div className="relative aspect-[4/3] max-h-[calc(100svh-13rem)] w-full">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.div
+                    key={current.slug}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0, y: 24, scale: 0.98, filter: "blur(8px)" }}
+                    animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -24, scale: 0.98, filter: "blur(8px)" }}
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <VisualFrame project={current} className="h-full" />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      className="interactive flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
-                    >
-                      GITHUB
-                      <GitBranch size={16} />
-                    </a>
-                  </div>
-                </div>
-              </FadeIn>
-            );
-          })}
+              <div className="mt-6 flex items-center gap-2" aria-hidden>
+                {projects.map((p, i) => (
+                  <span
+                    key={p.slug}
+                    className={`h-1 rounded-full transition-all duration-500 ${
+                      i === active ? "w-8 bg-amber" : "w-3 bg-line"
+                    }`}
+                  />
+                ))}
+                <span className="ml-3 text-sm text-slate">{current.name}</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

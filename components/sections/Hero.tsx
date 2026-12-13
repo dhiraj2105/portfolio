@@ -1,111 +1,78 @@
-import Container from "../ui/Container";
-import FadeIn from "../ui/FadeIn";
-import Card from "../ui/Card";
-import Line from "../ui/Line";
+import { ArrowDown, FileText } from "lucide-react";
 
+import SignalField from "@/components/webgl/SignalFieldLazy";
+import LatencyReadout from "./LatencyReadout";
+import { site } from "@/lib/site";
+
+// Entrance is pure CSS (.rise) so the headline paints before hydration
+// and doesn't hold back LCP.
 export default function Hero() {
   return (
-    <section className="min-h-screen flex items-center relative overflow-hidden mt-20">
-      <div className="blur-light top-[-200px] right-[-100px]" />
+    <section
+      aria-labelledby="hero-title"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28 md:pt-32"
+    >
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_80%_40%,rgba(123,147,255,0.10),transparent_70%)]" />
+        <SignalField />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
+      </div>
 
-      <Container className="relative z-10">
-        <div className="grid lg:grid-cols-12 gap-12 items-end">
-          {/* LEFT */}
+      <div className="container-page flex flex-1 flex-col justify-center pb-16">
+        <p className="rise text-[15px] text-slate" style={{ "--i": 0 } as React.CSSProperties}>
+          {site.name}, software developer at{" "}
+          <a
+            href={site.employer.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-underline text-bone"
+          >
+            {site.employer.name}
+          </a>
+        </p>
 
-          <div className="lg:col-span-8">
-            <FadeIn>
-              <div className="font-mono text-sm text-zinc-500 mb-8">
-                FULL STACK ENGINEER / BACKEND SYSTEMS
-              </div>
+        <h1 id="hero-title" className="type-hero mt-6 max-w-[11ch]">
+          <span className="rise block" style={{ "--i": 1 } as React.CSSProperties}>
+            I make slow
+          </span>
+          <span className="rise block text-slate" style={{ "--i": 2 } as React.CSSProperties}>
+            systems fast.
+          </span>
+        </h1>
 
-              <h1 className="hero-title">
-                Building
-                <br />
-                high-performance
-                <br />
-                software systems.
-              </h1>
-            </FadeIn>
+        <div className="mt-10 grid items-end gap-10 lg:grid-cols-[1fr_auto]">
+          <div className="rise max-w-xl" style={{ "--i": 3 } as React.CSSProperties}>
+            <p className="text-lg leading-relaxed text-slate md:text-xl">
+              I build backend infrastructure for trading platforms, APIs and
+              LLM tooling: the caching, queries and deployments that decide
+              whether a product feels instant.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#work"
+                className="group inline-flex items-center gap-2 rounded-full bg-bone px-5 py-3 text-[15px] font-medium text-ink transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                See selected work
+                <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
+              </a>
+              <a
+                href={site.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-bone transition-colors hover:border-slate/60"
+              >
+                <FileText size={16} aria-hidden />
+                Résumé
+              </a>
+            </div>
           </div>
 
-          {/* RIGHT */}
-
-          <div className="lg:col-span-4">
-            <FadeIn>
-              <Card className="p-8 md:p-10">
-                <div className="font-mono text-xs tracking-wide text-zinc-500 mb-8">
-                  LIVE STATUS
-                </div>
-
-                <div className="space-y-6">
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-500">Focus</span>
-
-                    <span className="text-white">
-                      Full Stack Infrastructure
-                    </span>
-                  </div>
-
-                  <Line />
-
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-500">Stack</span>
-
-                    <span className="text-white">Nodejs / Python</span>
-                  </div>
-
-                  <Line />
-
-                  {/* <div className="flex justify-between items-center">
-                    <span className="text-zinc-500">Specialization</span>
-
-                    <span className="text-white">Algo Trading</span>
-                  </div> 
-
-                  <Line /> */}
-
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-500">Availability</span>
-
-                    <span className="text-[#58f29a]">Open</span>
-                  </div>
-                </div>
-              </Card>
-            </FadeIn>
+          <div className="rise" style={{ "--i": 4 } as React.CSSProperties}>
+            <LatencyReadout />
           </div>
         </div>
-
-        {/* Bottom */}
-
-        <FadeIn className="mt-32 grid md:grid-cols-3 gap-12">
-          <div>
-            <div className="number">01</div>
-
-            <p className="text-zinc-400 leading-relaxed max-w-sm mt-4">
-              Building scalable systems with Nodejs, Flask, Redis, and
-              production-grade API architecture.
-            </p>
-          </div>
-
-          <div>
-            <div className="number">02</div>
-
-            <p className="text-zinc-400 leading-relaxed max-w-sm mt-4">
-              Developing full-stack applications using Next.js, TypeScript, and
-              modern cloud deployment workflows.
-            </p>
-          </div>
-
-          <div>
-            <div className="number">03</div>
-
-            <p className="text-zinc-400 leading-relaxed max-w-sm mt-4">
-              Engineering low-latency trading systems with real-time execution,
-              caching, and analytics pipelines.
-            </p>
-          </div>
-        </FadeIn>
-      </Container>
+      </div>
     </section>
   );
 }

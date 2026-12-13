@@ -1,61 +1,74 @@
-import type { Metadata } from "next";
-
-import { Inter, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
 
-const inter = Inter({
+import Providers from "@/components/Providers";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import CustomCursor from "@/components/ui/CustomCursor";
+import CommandPalette from "@/components/ui/CommandPalette";
+import { JsonLd, siteGraph } from "@/components/seo/JsonLd";
+import { site } from "@/lib/site";
+
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-bricolage",
+  axes: ["opsz", "wdth"],
+  display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
+const sans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
+  variable: "--font-geist",
+  display: "swap",
 });
+
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: site.themeColor,
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dhiraj-one.vercel.app"),
-
+  metadataBase: new URL(site.url),
   title: {
-    default: "Dhiraj Kumar — Software Engineer",
-    template: "%s | Dhiraj Kumar",
+    default: site.title,
+    template: `%s | ${site.name}`,
   },
-
-  description:
-    "Full stack software engineer specializing in scalable infrastructure, backend optimization, AI systems, trading platforms, and production-grade software engineering.",
-
+  description: site.description,
+  applicationName: site.name,
   keywords: [
     "Dhiraj Kumar",
-    "Systems Engineer",
-    "Full Stack Developer",
+    "Software Developer",
     "Backend Engineer",
-    "Software Engineer",
-    "Next.js",
-    "TypeScript",
-    "Spring Boot",
-    "Java",
+    "Full Stack Developer",
+    "Low latency systems",
+    "Trading systems",
+    "Node.js",
     "Python",
+    "Spring Boot",
     "Redis",
-    "Docker",
-    "Linux",
-    "Trading Systems",
-    "AI Infrastructure",
-    "Portfolio",
+    "PostgreSQL",
+    "AWS",
+    "Next.js",
+    "RAG",
   ],
-
-  authors: [
-    {
-      name: "Dhiraj Kumar",
-    },
-  ],
-
-  creator: "Dhiraj Kumar",
-  publisher: "Dhiraj Kumar",
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
   category: "Technology",
-
+  alternates: {
+    canonical: "/",
+    // Add when the blog / newsletter ship:
+    // types: { "application/rss+xml": "/blog/rss.xml" },
+  },
   robots: {
     index: true,
     follow: true,
@@ -67,60 +80,48 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-
-  alternates: {
-    canonical: "https://dhiraj-one.vercel.app",
-  },
-
   openGraph: {
     type: "website",
-    url: "https://dhiraj-one.vercel.app",
-    title: "Dhiraj Kumar — Software Engineer",
-    description: "Building high-performance software systems.",
-    siteName: "Dhiraj Kumar",
-    locale: "en_US",
-    images: [
-      {
-        url: "https://dhiraj-one.vercel.app/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Dhiraj Kumar Portfolio",
-      },
-    ],
+    url: "/",
+    title: site.title,
+    description: site.description,
+    siteName: site.name,
+    locale: site.locale,
   },
-
   twitter: {
     card: "summary_large_image",
-    title: "Dhiraj Kumar — Software Engineer",
-    description: "Building high-performance software systems.",
-    creator: "@dhiraj2105",
-    images: ["https://dhiraj-one.vercel.app/opengraph-image"],
+    title: site.title,
+    description: site.description,
+    creator: site.twitterHandle,
+    images: ["/opengraph-image"],
   },
-
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/favicon.ico",
-  },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`
-          ${inter.variable}
-          ${mono.variable}
-          bg-[#050505]
-          text-[#f5f5f5]
-          grid-bg
-        `}
-      >
-        {children}
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-amber focus:px-4 focus:py-2 focus:text-ink"
+        >
+          Skip to content
+        </a>
+        <JsonLd data={siteGraph} />
+        <Providers>
+          <Navbar />
+          <main id="main">{children}</main>
+          <Footer />
+          <CommandPalette />
+          <CustomCursor />
+        </Providers>
+        <div className="grain" aria-hidden="true" />
         <Analytics />
       </body>
     </html>

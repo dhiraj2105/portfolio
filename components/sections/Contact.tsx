@@ -1,59 +1,68 @@
-import Container from "../ui/Container";
-import FadeIn from "../ui/FadeIn";
-import SectionTitle from "../ui/SectionTitle";
+import { ArrowUpRight, Mail } from "lucide-react";
+
+import CopyEmail from "./CopyEmail";
+import { site } from "@/lib/site";
+
+const elsewhere = [
+  { label: "GitHub", href: site.links.github },
+  { label: "LinkedIn", href: site.links.linkedin },
+  { label: "Medium", href: site.links.medium },
+  { label: "Résumé (PDF)", href: site.resume },
+];
 
 export default function Contact() {
   return (
-    <section id="contact" className="py-40">
-      <Container>
-        <FadeIn className="max-w-5xl">
-          <SectionTitle
-            label="CONTACT"
-            title={
-              <>
-                Building systems
-                <br />
-                that create leverage.
-              </>
-            }
-          />
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className="relative overflow-hidden border-t border-line py-28 md:py-40"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,178,63,0.12),transparent)]"
+      />
+      <div className="container-page relative">
+        <h2 id="contact-title" className="type-hero max-w-[12ch]">
+          Got a system that should be faster?
+        </h2>
 
-          <p className="text-zinc-500 text-xl leading-relaxed mt-10 max-w-2xl">
-            Available for select collaborations involving AI infrastructure,
-            trading systems, and high-performance product engineering.
-          </p>
+        <p className="mt-8 max-w-xl text-lg text-slate md:text-xl">
+          I&apos;m open to backend and full-stack roles, and to projects in
+          trading infrastructure, APIs and LLM tooling. Email is the quickest
+          way to reach me.
+        </p>
 
-          <div className="flex flex-wrap gap-6 mt-16">
-            <a
-              href="Dhiraj_Resume.pdf"
-              className="border border-[#1a1a1a] hover:border-[#333] transition px-8 py-5 text-sm tracking-wide"
-            >
-              RESUME
-            </a>
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${site.email}`}
+            className="group inline-flex items-center gap-2 rounded-full bg-amber px-6 py-3.5 text-[15px] font-medium text-ink transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            <Mail size={16} aria-hidden />
+            {site.email}
+          </a>
+          <CopyEmail email={site.email} />
+        </div>
 
-            <a
-              href="https://www.linkedin.com/in/dhiraj-kumar-3900a71a6/"
-              className="border border-[#1a1a1a] hover:border-[#333] transition px-8 py-5 text-sm tracking-wide"
-            >
-              LINKEDIN
-            </a>
-
-            <a
-              href="https://github.com/dhiraj2105"
-              className="border border-[#1a1a1a] hover:border-[#333] transition px-8 py-5 text-sm tracking-wide"
-            >
-              GITHUB
-            </a>
-
-            <a
-              href="mailto:dkskp2005@gmail.com"
-              className="bg-white text-black px-8 py-5 text-sm tracking-wide hover:opacity-90 transition"
-            >
-              CONTACT
-            </a>
-          </div>
-        </FadeIn>
-      </Container>
+        <ul className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {elsewhere.map((l) => (
+            <li key={l.label} className="bg-ink">
+              <a
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between px-6 py-5 text-bone transition-colors hover:bg-panel"
+              >
+                {l.label}
+                <ArrowUpRight
+                  size={18}
+                  aria-hidden
+                  className="text-slate transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
