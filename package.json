@@ -6,16 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "open": "npm run build && npm run start",
     "lint": "eslint"
   },
-  "description": "Personal portfolio website built with Next.js, React, Tailwind CSS, and Framer Motion",
+  "description": "Dhiraj Kumar's Portfolio Website",
   "keywords": [
     "portfolio",
     "web developer",
     "frontend developer",
     "nextjs portfolio",
     "react portfolio",
-    "software engineer"
+    "software engineer",
+    "dhiraj kumar"
   ],
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
