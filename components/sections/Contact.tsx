@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail } from "lucide-react";
 
 import CopyEmail from "./CopyEmail";
+import ScrambleText from "@/components/ui/ScrambleText";
 import { site } from "@/lib/site";
 
 const elsewhere = [
@@ -22,9 +23,9 @@ export default function Contact() {
         className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(88,242,154,0.10),transparent)]"
       />
       <div className="container-page relative reveal">
-        <p className="route" aria-hidden>/contact</p>
+        <p className="route" aria-hidden><ScrambleText text="/contact" duration={600} /></p>
         <h2 id="contact-title" className="type-hero mt-6 max-w-[12ch]">
-          Got a system that should be faster?
+          <ScrambleText text="Got a system that should be faster?" duration={1300} />
         </h2>
 
         <p className="mt-8 max-w-xl text-lg text-muted md:text-xl">

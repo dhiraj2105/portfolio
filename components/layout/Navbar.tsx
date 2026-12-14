@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } fr
 import { useEffect, useState } from "react";
 
 import { openPalette } from "@/components/ui/CommandPalette";
+import ScrambleText from "@/components/ui/ScrambleText";
 import { site } from "@/lib/site";
 
 const links = [
@@ -59,7 +60,7 @@ export default function Navbar() {
     >
       <div className="container-page flex h-16 items-center justify-between md:h-[68px]">
         <Link href="/" data-magnetic="0.12" data-magnetic-max="5" className="flex items-center gap-3" aria-label={`${site.name}, home`}>
-          <span className="text-[16px] font-semibold tracking-[-0.03em] text-fg">Dhiraj Kumar</span>
+          <ScrambleText text={site.name} trigger="hover" duration={650} className="text-[16px] font-semibold tracking-[-0.03em] text-fg" />
           <span className="num hidden h-5 overflow-hidden text-[13px] text-muted sm:block" aria-hidden>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span

@@ -69,6 +69,7 @@ components/
   - The hero map intro is CSS too (`.map-node`, `.map-late` in `globals.css`): nodes gather at the map's centre, float, then spread to their places; lines, counters and inspector fade in after. Packets start at `INTRO_MS` in `SystemMap.tsx`, so keep it in step with the CSS timings.
   - Section reveals use the CSS `.reveal` class (scroll-driven `animation-timeline: view()`), a progressive enhancement that needs no JS.
   - `MotionConfig reducedMotion="user"` and a CSS `prefers-reduced-motion` block both stay.
+- **Scramble text** (`components/ui/ScrambleText.tsx`): a short window of random glyphs sweeps across the real text, once on view (the section routes, the Contact route and heading) or on hover (the navbar name). The real text is server-rendered, the effect runs only for its duration, and it's off under reduced motion. Keep it to these few places.
 - **Micro-interactions** (`components/ui/Interactions.tsx` plus an unlayered block in `globals.css`):
   - `data-magnetic="0.3"` pulls an element toward the pointer (that fraction of the offset, capped by `data-magnetic-max`, default 8px). It springs back with `--ease-bounce` and squashes slightly on press. It needs a mouse and is off under reduced motion.
   - `data-tilt` tilts the project previews a few degrees toward the pointer.

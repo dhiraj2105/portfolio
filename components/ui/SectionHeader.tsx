@@ -1,3 +1,5 @@
+import ScrambleText from "@/components/ui/ScrambleText";
+
 type Props = {
   id: string;
   route: string;
@@ -11,7 +13,7 @@ export default function SectionHeader({ id, route, title, intro, className = "" 
   return (
     <div className={`reveal ${className}`}>
       <p className="route" aria-hidden>
-        {route}
+        <ScrambleText text={route} duration={600} />
       </p>
       <h2 id={id} className="type-h2 mt-4">
         {title}
