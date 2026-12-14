@@ -69,6 +69,11 @@ components/
   - The hero map intro is CSS too (`.map-node`, `.map-late` in `globals.css`): nodes gather at the map's centre, float, then spread to their places; lines, counters and inspector fade in after. Packets start at `INTRO_MS` in `SystemMap.tsx`, so keep it in step with the CSS timings.
   - Section reveals use the CSS `.reveal` class (scroll-driven `animation-timeline: view()`), a progressive enhancement that needs no JS.
   - `MotionConfig reducedMotion="user"` and a CSS `prefers-reduced-motion` block both stay.
+- **Micro-interactions** (`components/ui/Interactions.tsx` plus an unlayered block in `globals.css`):
+  - `data-magnetic="0.3"` pulls an element toward the pointer (that fraction of the offset, capped by `data-magnetic-max`, default 8px). It springs back with `--ease-bounce` and squashes slightly on press. It needs a mouse and is off under reduced motion.
+  - `data-tilt` tilts the project previews a few degrees toward the pointer.
+  - Small bounces use the `ease-bounce` utility, and `animate-[pop_…]` for a state that just turned on. `pop` animates `scale`, so it composes with the magnet's `transform`.
+  - Don't put `data-magnetic` on an element that also has `.rise` or any other `transform` animation: the animation's fill overrides the magnet. Don't give magnetic elements a `hover:-translate-*` lift either.
 - **Hero map:**
   - An architecture diagram of what Dhiraj builds. Hover or tap a component to show real résumé facts in the inspector, with links to projects.
   - Packets are simulated and labelled as such.

@@ -121,7 +121,7 @@ export default async function PostPage({ params }: Props) {
         <p className="text-muted">
           Written by <Link href="/" className="link-underline text-fg">{site.name}</Link>, full-stack developer, backend heavy.
         </p>
-        <Link href="/blog" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-fg hover:border-muted/60">
+        <Link href="/blog" data-magnetic="0.25" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-fg hover:border-muted/60">
           <ArrowLeft size={14} aria-hidden /> More posts
         </Link>
       </footer>

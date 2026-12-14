@@ -30,10 +30,11 @@ function Inspector({ node, id, className = "" }: { node: SysNode; id: string; cl
       {node.link && (
         <a
           href={node.link.href}
-          className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm text-fg transition-colors hover:border-accent/60"
+          data-magnetic="0.25"
+          className="group mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm text-fg transition-colors hover:border-accent/60"
         >
           {node.link.label}
-          <ArrowDown size={14} aria-hidden />
+          <ArrowDown size={14} className="transition-transform duration-500 ease-bounce group-hover:translate-y-0.5" aria-hidden />
         </a>
       )}
     </div>
@@ -173,7 +174,7 @@ export default function SystemMap() {
                   onFocus={() => hover(n.id)}
                   onBlur={() => hover(null)}
                   onClick={() => setPinned(n.id)}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-md border px-1.5 py-1 text-[11px] transition-colors duration-300 md:gap-2 md:px-2.5 md:py-1.5 md:text-[13px] ${
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-md border px-1.5 py-1 text-[11px] transition-[color,background-color,border-color,scale] duration-300 ease-bounce hover:scale-[1.06] active:scale-95 md:gap-2 md:px-2.5 md:py-1.5 md:text-[13px] ${
                     on ? "border-accent/60 bg-raised text-fg" : "border-line bg-canvas text-muted hover:text-fg"
                   }`}
                 >

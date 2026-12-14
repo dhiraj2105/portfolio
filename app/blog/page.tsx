@@ -50,7 +50,7 @@ export default function BlogIndex() {
         <p className="max-w-xl text-lg text-muted">{description}</p>
         <a
           href="/blog/rss.xml"
-          className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-fg transition-colors hover:border-muted/60"
+          data-magnetic="0.25" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-fg transition-colors hover:border-muted/60"
         >
           <Rss size={14} aria-hidden /> Subscribe via RSS
         </a>

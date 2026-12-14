@@ -8,6 +8,7 @@ import Providers from "@/components/Providers";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CustomCursor from "@/components/ui/CustomCursor";
+import Interactions from "@/components/ui/Interactions";
 import CommandPalette from "@/components/ui/CommandPalette";
 import { JsonLd, siteGraph } from "@/components/seo/JsonLd";
 import { site } from "@/lib/site";
@@ -113,6 +114,7 @@ export default function RootLayout({
           <Footer />
           <CommandPalette />
           <CustomCursor />
+          <Interactions />
         </Providers>
         <div className="grain" aria-hidden="true" />
         <Analytics />

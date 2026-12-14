@@ -14,7 +14,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-10 inline-flex w-fit items-center rounded-full bg-fg px-5 py-3 text-[15px] font-medium text-canvas"
+        data-magnetic className="mt-10 inline-flex w-fit items-center rounded-full bg-fg px-5 py-3 text-[15px] font-medium text-canvas"
       >
         Go to the home page
       </Link>

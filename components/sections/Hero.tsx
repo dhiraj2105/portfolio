@@ -48,18 +48,20 @@ export default function Hero() {
           <div className="rise mt-9 flex flex-wrap items-center gap-3" style={rise(4)}>
             <a
               href="#work"
-              className="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-[15px] font-medium text-canvas transition-transform duration-300 hover:-translate-y-0.5"
+              data-magnetic
+              className="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-[15px] font-medium text-canvas"
             >
               View work
-              <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
+              <ArrowDown size={16} className="transition-transform duration-500 ease-bounce group-hover:translate-y-1" aria-hidden />
             </a>
             <a
               href={site.resume}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-fg transition-colors hover:border-muted/60"
+              data-magnetic
+              className="group inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] text-fg transition-colors hover:border-muted/60"
             >
-              <FileText size={16} aria-hidden />
+              <FileText size={16} className="transition-transform duration-500 ease-bounce group-hover:-rotate-12" aria-hidden />
               Résumé
             </a>
           </div>

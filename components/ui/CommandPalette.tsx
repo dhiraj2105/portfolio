@@ -226,7 +226,11 @@ export default function CommandPalette() {
                           i === active ? "bg-line/70 text-fg" : "text-fg/80"
                         }`}
                       >
-                        <Icon size={16} className={i === active ? "text-accent" : "text-muted"} aria-hidden />
+                        <Icon
+                          size={16}
+                          className={`transition-[translate,color] duration-300 ease-bounce ${i === active ? "translate-x-0.5 text-accent" : "text-muted"}`}
+                          aria-hidden
+                        />
                         {item.label}
                       </div>
                     </li>

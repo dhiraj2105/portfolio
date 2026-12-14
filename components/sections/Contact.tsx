@@ -36,9 +36,10 @@ export default function Contact() {
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <a
             href={`mailto:${site.email}`}
-            className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[15px] font-medium text-canvas transition-transform duration-300 hover:-translate-y-0.5"
+            data-magnetic
+            className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[15px] font-medium text-canvas"
           >
-            <Mail size={16} aria-hidden />
+            <Mail size={16} className="transition-transform duration-500 ease-bounce group-hover:-rotate-12" aria-hidden />
             {site.email}
           </a>
           <CopyEmail email={site.email} />
@@ -53,11 +54,11 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="group flex items-center justify-between px-6 py-5 text-fg transition-colors hover:bg-surface"
               >
-                {l.label}
+                <span className="transition-transform duration-500 ease-bounce group-hover:translate-x-1">{l.label}</span>
                 <ArrowUpRight
                   size={18}
                   aria-hidden
-                  className="text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                  className="text-muted transition-[translate,color] duration-500 ease-bounce group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent"
                 />
               </a>
             </li>

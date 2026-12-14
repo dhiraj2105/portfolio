@@ -8,10 +8,10 @@ export default function Footer() {
           © {new Date().getFullYear()} {site.name}. Built with Next.js and a little WebGL.
         </p>
         <div className="flex items-center gap-6">
-          <a className="link-underline hover:text-fg" href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a className="link-underline hover:text-fg" href={site.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a className="link-underline hover:text-fg" href={site.links.medium} target="_blank" rel="noopener noreferrer">Medium</a>
-          <a className="link-underline hover:text-fg" href="#main">Back to top</a>
+          <a data-magnetic="0.2" data-magnetic-max="4" className="link-underline hover:text-fg" href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a data-magnetic="0.2" data-magnetic-max="4" className="link-underline hover:text-fg" href={site.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a data-magnetic="0.2" data-magnetic-max="4" className="link-underline hover:text-fg" href={site.links.medium} target="_blank" rel="noopener noreferrer">Medium</a>
+          <a data-magnetic="0.2" data-magnetic-max="4" className="link-underline hover:text-fg" href="#main">Back to top</a>
         </div>
       </div>
     </footer>

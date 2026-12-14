@@ -22,15 +22,17 @@ export default function Writing() {
           <div className="reveal mt-8 flex flex-wrap gap-3">
             <Link
               href="/blog"
+              data-magnetic="0.25"
               className="inline-flex items-center rounded-full border border-line px-4 py-2 text-sm text-fg transition-colors hover:border-muted/60"
             >
               Go to the blog
             </Link>
             <a
               href="/blog/rss.xml"
-              className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted transition-colors hover:text-fg"
+              data-magnetic="0.25"
+              className="group inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted transition-colors hover:text-fg"
             >
-              <Rss size={14} aria-hidden /> RSS
+              <Rss size={14} className="transition-transform duration-500 ease-bounce group-hover:rotate-12" aria-hidden /> RSS
             </a>
           </div>
         </div>

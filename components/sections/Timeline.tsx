@@ -61,7 +61,7 @@ export default function Timeline({
                   <Plus
                     size={18}
                     aria-hidden
-                    className={`mt-1.5 shrink-0 text-muted transition-transform duration-300 md:hidden ${isOpen ? "rotate-45 text-fg" : ""}`}
+                    className={`mt-1.5 shrink-0 text-muted transition-transform duration-500 ease-bounce md:hidden ${isOpen ? "rotate-45 text-fg" : ""}`}
                   />
                 </span>
 
@@ -87,7 +87,7 @@ export default function Timeline({
                   <Plus
                     size={18}
                     aria-hidden
-                    className={`hidden shrink-0 text-muted transition-transform duration-300 md:block ${isOpen ? "rotate-45 text-fg" : ""}`}
+                    className={`hidden shrink-0 text-muted transition-transform duration-500 ease-bounce md:block ${isOpen ? "rotate-45 text-fg" : ""}`}
                   />
                 </span>
               </button>

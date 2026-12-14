@@ -58,7 +58,7 @@ export default function Navbar() {
       }`}
     >
       <div className="container-page flex h-16 items-center justify-between md:h-[68px]">
-        <Link href="/" className="flex items-center gap-3" aria-label={`${site.name}, home`}>
+        <Link href="/" data-magnetic="0.12" data-magnetic-max="5" className="flex items-center gap-3" aria-label={`${site.name}, home`}>
           <span className="text-[16px] font-semibold tracking-[-0.03em] text-fg">Dhiraj Kumar</span>
           <span className="num hidden h-5 overflow-hidden text-[13px] text-muted sm:block" aria-hidden>
             <AnimatePresence mode="wait" initial={false}>
@@ -86,7 +86,7 @@ export default function Navbar() {
                   <Link
                     href={l.href}
                     aria-current={on ? "page" : undefined}
-                    className={`relative rounded-full px-3.5 py-2 text-sm transition-colors ${on ? "text-fg" : "text-muted hover:text-fg"}`}
+                    className={`relative inline-block rounded-full px-3.5 py-2 text-sm transition-[color,scale] duration-300 ease-bounce active:scale-95 ${on ? "text-fg" : "text-muted hover:text-fg"}`}
                   >
                     {on && (
                       <motion.span
@@ -105,6 +105,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={openPalette}
+            data-magnetic="0.25"
             className="ml-2 hidden items-center gap-2 rounded-full border border-line py-1.5 pl-3 pr-1.5 text-sm text-muted transition-colors hover:border-muted/50 hover:text-fg md:flex"
             aria-label="Open command menu"
             aria-keyshortcuts="Control+K Meta+K"
@@ -115,6 +116,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={openPalette}
+            data-magnetic
             className="rounded-full border border-line px-4 py-2 text-sm text-fg md:hidden"
             aria-label="Open menu"
           >

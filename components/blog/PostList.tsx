@@ -42,7 +42,7 @@ export function PostList({ posts, emptyText }: { posts: PostMeta[]; emptyText?: 
             </span>
             <ArrowRight
               aria-hidden
-              className="mt-1 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-accent"
+              className="mt-1 shrink-0 text-muted transition-transform duration-500 ease-bounce group-hover:translate-x-1 group-hover:text-accent"
             />
           </Link>
         </li>
@@ -71,7 +71,7 @@ export function ExternalList({ items }: { items: ExternalArticle[] }) {
             <ArrowUpRight
               aria-hidden
               size={18}
-              className="shrink-0 text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+              className="shrink-0 text-muted transition-transform duration-500 ease-bounce group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent"
             />
           </a>
         </li>
