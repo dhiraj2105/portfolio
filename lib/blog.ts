@@ -26,6 +26,7 @@ export type PostMeta = {
   tags: string[];
   draft: boolean;
   readingMinutes: number;
+  wordCount: number;
 };
 
 export type Post = PostMeta & { html: string; headings: { id: string; text: string; depth: number }[] };
@@ -55,11 +56,18 @@ function parseFrontMatter(raw: string): { data: Record<string, string | string[]
   return { data, body: m[2] };
 }
 
+// marked escapes heading text (' becomes &#39;); undo that for plain-text uses.
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const decodeEntities = (s: string) =>
+  s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) =>
+    e[0] === "#"
+      ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1)))
+      : (ENTITIES[e.toLowerCase()] ?? m),
+  );
+
 export const slugify = (s: string) =>
-  s
+  decodeEntities(s.replace(/<[^>]+>/g, ""))
     .toLowerCase()
-    .replace(/<[^>]+>/g, "")
-    .replace(/&[a-z]+;/g, "")
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-");
@@ -77,7 +85,7 @@ function render(body: string) {
         const n = used.get(id) ?? 0;
         used.set(id, n + 1);
         if (n) id = `${id}-${n}`;
-        if (depth === 2 || depth === 3) headings.push({ id, text: html.replace(/<[^>]+>/g, ""), depth });
+        if (depth === 2 || depth === 3) headings.push({ id, text: decodeEntities(html.replace(/<[^>]+>/g, "")), depth });
         return `<h${depth} id="${id}"><a href="#${id}" class="anchor" aria-hidden="true" tabindex="-1">#</a>${html}</h${depth}>\n`;
       },
       link(this: { parser: { parseInline: (t: Tokens.Generic[]) => string } }, { href, title, tokens }: Tokens.Link) {
@@ -114,6 +122,7 @@ function readFiles() {
         tags: Array.isArray(data.tags) ? data.tags : data.tags ? [String(data.tags)] : [],
         draft: data.draft === true,
         readingMinutes: Math.max(1, Math.round(words / 220)),
+        wordCount: words,
       };
       return { meta, body };
     });
@@ -131,6 +140,23 @@ export function getPost(slug: string): Post | null {
   const f = readFiles().find((x) => x.meta.slug === slug);
   if (!f || (isProd && f.meta.draft)) return null;
   return { ...f.meta, ...render(f.body) };
+}
+
+/**
+ * Up to `limit` other posts for "Related posts": most shared tags first, then
+ * newest. Internal links between posts help readers and search engines alike.
+ */
+export function getRelatedPosts(slug: string, limit = 3): PostMeta[] {
+  const all = getAllPosts();
+  const self = all.find((p) => p.slug === slug);
+  if (!self) return [];
+  const tags = new Set(self.tags.map((t) => t.toLowerCase()));
+  return all
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({ p, shared: p.tags.filter((t) => tags.has(t.toLowerCase())).length }))
+    .sort((a, b) => b.shared - a.shared || b.p.date.localeCompare(a.p.date))
+    .slice(0, limit)
+    .map((x) => x.p);
 }
 
 export const formatDate = (iso: string) =>

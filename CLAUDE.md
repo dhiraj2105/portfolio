@@ -109,6 +109,8 @@ components/
   - Drafts render only in dev.
   - Posts flow automatically to /blog, the home Writing section, RSS and the sitemap.
   - Styles are in `.prose-post` in `globals.css`.
+  - SEO is built in for every post: canonical URL, OG/Twitter tags, a per-post social card (`app/blog/[slug]/opengraph-image.tsx`), BlogPosting and BreadcrumbList JSON-LD, sitemap, RSS and "Related posts" (shared tags). When writing or editing a post, follow the SEO checklist in `content/blog/_template.md`: title 40-60 characters, description 120-160, several links to primary sources, at least one internal link, and alt text on images.
+  - `roadmap.md` holds the SEO, analytics and admin-dashboard plan.
   - External articles (Medium) are a separate list (`externalWriting` in `lib/data.ts`), are never mixed with own posts, and are not in RSS.
 - **Cursor:** uses event delegation. Anything matching `a, button, .interactive, [data-cursor]` enlarges the ring, and `data-cursor="Label"` shows a labelled pill.
 - **Identity and domain:** change them in `lib/site.ts` only.

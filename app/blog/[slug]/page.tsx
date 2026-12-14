@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { JsonLd, personId } from "@/components/seo/JsonLd";
-import { formatDate, getAllPosts, getPost } from "@/lib/blog";
+import { PostList } from "@/components/blog/PostList";
+import { formatDate, getAllPosts, getPost, getRelatedPosts } from "@/lib/blog";
 import { createMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -38,23 +39,40 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   const showToc = post.headings.length >= 3;
+  const url = absoluteUrl(`/blog/${post.slug}`);
+  const related = getRelatedPosts(post.slug);
 
   return (
     <article className="container-page pb-28 pt-32 md:pb-40 md:pt-40">
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          headline: post.title,
-          description: post.description,
-          url: absoluteUrl(`/blog/${post.slug}`),
-          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
-          datePublished: post.date,
-          dateModified: post.updated ?? post.date,
-          keywords: post.tags.join(", "),
-          author: { "@id": personId, "@type": "Person", name: site.name, url: site.url },
-          publisher: { "@id": personId },
-          image: absoluteUrl("/opengraph-image"),
+          "@graph": [
+            {
+              "@type": "BlogPosting",
+              headline: post.title,
+              description: post.description,
+              url,
+              mainEntityOfPage: url,
+              datePublished: post.date,
+              dateModified: post.updated ?? post.date,
+              keywords: post.tags.join(", "),
+              wordCount: post.wordCount,
+              inLanguage: "en",
+              author: { "@id": personId, "@type": "Person", name: site.name, url: site.url },
+              publisher: { "@id": personId },
+              image: `${url}/opengraph-image`,
+              isPartOf: { "@type": "Blog", "@id": absoluteUrl("/blog#blog"), url: absoluteUrl("/blog") },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+                { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blog") },
+                { "@type": "ListItem", position: 3, name: post.title, item: url },
+              ],
+            },
+          ],
         }}
       />
 
@@ -117,9 +135,18 @@ export default async function PostPage({ params }: Props) {
         )}
       </div>
 
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="mt-20 max-w-[70ch]">
+          <h2 id="related-title" className="text-sm text-muted">Related posts</h2>
+          <div className="mt-2">
+            <PostList posts={related} />
+          </div>
+        </section>
+      )}
+
       <footer className="mt-20 flex max-w-[70ch] flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
         <p className="text-muted">
-          Written by <Link href="/" className="link-underline text-fg">{site.name}</Link>, full-stack developer, backend heavy.
+          Written by <Link href="/" rel="author" className="link-underline text-fg">{site.name}</Link>, full-stack developer, backend heavy.
         </p>
         <Link href="/blog" data-magnetic="0.25" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-fg hover:border-muted/60">
           <ArrowLeft size={14} aria-hidden /> More posts
