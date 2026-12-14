@@ -500,6 +500,46 @@
   }
 }
 
+/* ---------- Scrollbars ----------
+   Mouse devices: a thin, quiet bar. Touch (phones, tablets): none at all.
+   Scrolling itself is untouched everywhere. Standard properties cover
+   Chrome/Edge 121+ and Firefox; the -webkit- block is for Safari. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-color: #262626 transparent;
+  }
+  html,
+  * {
+    scrollbar-width: thin;
+  }
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+      border: 2px solid var(--color-canvas);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a3a3a;
+    }
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  html,
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ---------- Cursor ---------- */
 .cursor-ring {
   position: fixed;
