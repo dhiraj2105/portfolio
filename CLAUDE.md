@@ -69,6 +69,12 @@ components/
   - The hero map intro is CSS too (`.map-node`, `.map-late` in `globals.css`): nodes gather at the map's centre, float, then spread to their places; lines, counters and inspector fade in after. Packets start at `INTRO_MS` in `SystemMap.tsx`, so keep it in step with the CSS timings.
   - Section reveals use the CSS `.reveal` class (scroll-driven `animation-timeline: view()`), a progressive enhancement that needs no JS.
   - `MotionConfig reducedMotion="user"` and a CSS `prefers-reduced-motion` block both stay.
+- **3D layers** (subtle; all off under reduced motion):
+  - A `[data-tilt="max°"]` host exposes `--nx`/`--ny`. Children with `.layer` and `[--depth:N]` shift by up to N/2 px (negative values move the other way, so they read as behind). `.sheen` adds a pointer-following glare.
+  - The hero map has three planes: the dot grid (back), the diagram (middle; lines, packets and nodes must stay in one plane), and the counters and inspector (front). `data-gyro` drives it from device tilt on phones, where the browser allows it.
+  - `.scroll-tilt` (CSS scroll-driven, named timeline `--map`) leans the map back as it leaves the screen. `.scroll-front` and `.scroll-back` push its planes apart. These animate `translate`, while the mouse planes use `transform`.
+  - In the project previews, every `panel` is a `.layer`, and the stat tiles sit deeper (`--depth:22`).
+  - The hero section uses `overflow-clip`, not `overflow-hidden`: hidden creates a scroll container, which breaks the scroll timeline.
 - **Scramble text** (`components/ui/ScrambleText.tsx`): a short window of random glyphs sweeps across the real text, once on view (the section routes, the Contact route and heading) or on hover (the navbar name). The real text is server-rendered, the effect runs only for its duration, and it's off under reduced motion. Keep it to these few places.
 - **Micro-interactions** (`components/ui/Interactions.tsx` plus an unlayered block in `globals.css`):
   - `data-magnetic="0.3"` pulls an element toward the pointer (that fraction of the offset, capped by `data-magnetic-max`, default 8px). It springs back with `--ease-bounce` and squashes slightly on press. It needs a mouse and is off under reduced motion.

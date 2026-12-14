@@ -49,7 +49,7 @@ function VisualFrame({ project, className = "" }: { project: Project; className?
       data-tilt
       aria-label={`Open ${project.name}`}
       tabIndex={-1}
-      className={`block overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8)] ${className}`}
+      className={`sheen relative block overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8)] ${className}`}
     >
       <Pausable className="h-full w-full">
         <Visual />

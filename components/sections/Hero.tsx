@@ -8,7 +8,7 @@ const rise = (i: number) => ({ "--i": i }) as React.CSSProperties;
 // Text entrance is pure CSS (.rise) so it paints before hydration.
 export default function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 pb-20 md:pt-32 md:pb-24 lg:min-h-[100svh] lg:flex lg:items-center">
+    <section aria-labelledby="hero-title" className="relative isolate overflow-clip pt-28 pb-20 md:pt-32 md:pb-24 lg:min-h-[100svh] lg:flex lg:items-center">
       <div aria-hidden className="grid-fade absolute inset-0 -z-10" />
       <div
         aria-hidden
@@ -68,7 +68,9 @@ export default function Hero() {
         </div>
 
         <div className="rise" style={rise(3)}>
-          <SystemMap />
+          <div className="scroll-tilt">
+            <SystemMap />
+          </div>
         </div>
       </div>
     </section>

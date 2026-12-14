@@ -103,7 +103,10 @@ export default function SystemMap() {
   const isLinked = (from: NodeId, to: NodeId) => from === current || to === current;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface/60 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm">
+    <div
+      data-tilt="4"
+      data-gyro
+      className="sheen relative overflow-hidden rounded-2xl border border-line bg-surface/60 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm">
       <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 text-xs text-muted md:px-5">
         <span className="flex items-center gap-2">
           <span className="relative flex h-1.5 w-1.5">
@@ -120,8 +123,14 @@ export default function SystemMap() {
       </div>
 
       <div className="relative mx-4 my-5 aspect-[4/5] [container-type:size] sm:mx-5 sm:aspect-[16/10]" onMouseLeave={() => hover(null)}>
-        {/* simulated counters, top-left quadrant */}
-        <dl className="map-late num absolute left-0 top-0 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-[11px] text-muted md:text-xs" aria-hidden>
+        {/* back plane: faint dot grid */}
+        <div
+          aria-hidden
+          className="layer scroll-back map-late pointer-events-none absolute -inset-6 bg-[radial-gradient(circle,rgb(255_255_255/0.07)_1px,transparent_1.5px)] bg-[length:18px_18px] [--depth:-12] [mask-image:radial-gradient(ellipse_at_center,#000_40%,transparent_80%)]"
+        />
+
+        {/* front plane: simulated counters, top-left quadrant */}
+        <dl className="layer scroll-front map-late num absolute [--depth:24] left-0 top-0 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-[11px] text-muted md:text-xs" aria-hidden>
           <dt>requests</dt>
           <dd className="text-right text-fg"><span ref={totalRef}>0</span></dd>
           <dt>cache hit</dt>
@@ -129,6 +138,8 @@ export default function SystemMap() {
           <dt className="col-span-2 text-dim">simulated traffic</dt>
         </dl>
 
+        {/* middle plane: the diagram. Lines, packets and nodes move as one. */}
+        <div className="layer absolute inset-0 [--depth:10]">
         <svg viewBox={vertical ? "0 0 80 100" : "0 0 100 80"} preserveAspectRatio="none" className="map-late absolute inset-0 h-full w-full" aria-hidden>
           {edges.map((e) => (
             <polyline
@@ -190,9 +201,10 @@ export default function SystemMap() {
             );
           })}
         </ul>
+        </div>
 
         {/* inspector in the empty bottom-left quadrant on larger screens */}
-        <Inspector id="system-inspector" node={shown} className="map-late absolute bottom-0 left-0 hidden w-[46%] xl:block" />
+        <Inspector id="system-inspector" node={shown} className="layer scroll-front map-late absolute bottom-0 left-0 hidden w-[46%] [--depth:24] xl:block" />
       </div>
 
       <Inspector id="system-inspector-m" node={shown} className="border-t border-line px-4 py-4 md:px-5 xl:hidden" />

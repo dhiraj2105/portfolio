@@ -9,7 +9,8 @@ import type { VisualKey } from "@/lib/data";
  */
 
 const frame = "relative h-full w-full overflow-hidden bg-[#0a0a0a] p-5 md:p-7 text-[13px]";
-const panel = "rounded-xl border border-line bg-canvas/60";
+// `layer` floats each panel above the frame when the frame is tilted (Work).
+const panel = "layer rounded-xl border border-line bg-canvas/60";
 
 function MemoryOSVisual() {
   const pts = [
@@ -79,7 +80,7 @@ function MiniUrlVisual() {
       </div>
       <div className="num grid grid-cols-3 gap-3 text-[12px]">
         {[["p50", "84 ms"], ["DB reads", "−40%"], ["load", "500 rpm"]].map(([k, v]) => (
-          <div key={k} className={`${panel} px-3 py-2.5`}>
+          <div key={k} className={`${panel} px-3 py-2.5 [--depth:22]`}>
             <div className="text-muted">{k}</div>
             <div className="mt-1 text-[15px] text-fg">{v}</div>
           </div>
@@ -171,7 +172,7 @@ function SnapidVisual() {
       </div>
       <div className="num grid grid-cols-3 gap-3 text-[12px]">
         {[["dependencies", "0"], ["gzipped", "~2 kB"], ["entropy", "128.9 bits"]].map(([k, v]) => (
-          <div key={k} className={`${panel} px-3 py-2.5`}>
+          <div key={k} className={`${panel} px-3 py-2.5 [--depth:22]`}>
             <div className="text-muted">{k}</div>
             <div className="mt-1 text-[15px] text-fg">{v}</div>
           </div>
