@@ -19,6 +19,8 @@ export type Project = {
   /** Must match names in `stack` so the stack explorer can cross-link. */
   tags: string[];
   links: { live?: string; code?: string; package?: string };
+  /** npm package name and first publish date (YYYY-MM-DD), for the live download count. */
+  npm?: { name: string; since: string };
   visual: VisualKey;
 };
 
@@ -64,6 +66,7 @@ export const projects: Project[] = [
       package: "https://www.npmjs.com/package/men-pack",
       code: "https://github.com/dhiraj2105/men-pack",
     },
+    npm: { name: "men-pack", since: "2024-03-03" },
     visual: "menpack",
   },
   {
@@ -80,6 +83,7 @@ export const projects: Project[] = [
       package: "https://www.npmjs.com/package/snapid",
       code: "https://github.com/dhiraj2105/snapid",
     },
+    npm: { name: "snapid", since: "2025-10-31" },
     visual: "snapid",
   },
   {

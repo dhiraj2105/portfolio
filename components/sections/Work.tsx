@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Code2, Package } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import NpmDownloads from "@/components/sections/NpmDownloads";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Pausable from "@/components/project-visuals/Pausable";
 import { visuals } from "@/components/project-visuals/visuals";
@@ -117,6 +118,8 @@ export default function Work() {
                       <span className="text-sm text-muted">{p.metric.label}</span>
                     </div>
                   )}
+
+                  {p.npm && <NpmDownloads name={p.npm.name} since={p.npm.since} />}
 
                   <p className="mt-6 text-sm text-muted">
                     <span className="sr-only">Built with </span>
