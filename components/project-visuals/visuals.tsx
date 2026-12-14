@@ -90,30 +90,92 @@ function MiniUrlVisual() {
 }
 
 function MenPackVisual() {
-  const tree = ["src/", "  config/", "  controllers/", "  middleware/", "  models/", "  routes/", "  app.ts", ".github/workflows/release.yml", "package.json"];
+  const picks: [string, string[], number][] = [
+    ["Framework", ["Express", "Fastify", "NestJS"], 1],
+    ["Database", ["MongoDB", "PostgreSQL", "SQLite"], 1],
+    ["Language", ["TypeScript", "JavaScript"], 0],
+  ];
   return (
-    <div className={frame}>
-      <div className={`${panel} h-full overflow-hidden`}>
-        <div className="flex gap-1.5 border-b border-line px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        </div>
-        <div className="num space-y-1 p-5 text-[12.5px] leading-relaxed">
-          <div><span className="text-accent">$</span> <span className="text-fg">npx men-pack my-api</span></div>
-          <div className="text-muted">✓ scaffolded in 1.8s</div>
-          <div className="pt-2">
-            {tree.map((l) => (
-              <div key={l} className={l.endsWith("/") ? "text-cool" : "text-fg/80"} style={{ whiteSpace: "pre" }}>
-                {l}
-              </div>
-            ))}
+    <div className={`${frame} flex flex-col gap-4`}>
+      <div className={`${panel} space-y-2.5 p-4`}>
+        {picks.map(([label, opts, on]) => (
+          <div key={label} className="flex items-center gap-3">
+            <span className="w-20 shrink-0 text-muted">{label}</span>
+            <span className="flex flex-wrap gap-1.5">
+              {opts.map((o, i) => (
+                <span
+                  key={o}
+                  className={`rounded-md border px-2 py-0.5 text-[12px] ${
+                    i === on ? "border-accent/60 bg-accent/10 text-fg" : "border-line text-muted"
+                  }`}
+                >
+                  {o}
+                </span>
+              ))}
+            </span>
           </div>
-          <div className="pt-2">
-            <span className="text-accent">$</span>{" "}
-            <span className="inline-block h-4 w-2 translate-y-0.5 bg-fg animate-[blink_1.1s_steps(1)_infinite]" />
-          </div>
+        ))}
+      </div>
+      <div className={`${panel} num flex-1 space-y-1 overflow-hidden p-4 text-[12px] leading-relaxed`}>
+        <div className="truncate">
+          <span className="text-accent">$</span>{" "}
+          <span className="text-fg">npx men-pack init my-api --framework fastify --database postgresql</span>
         </div>
+        <div className="text-muted">✓ created ./my-api</div>
+        <div className="text-muted">✓ .env.example, docker-compose.yml, tests</div>
+        <div className="pt-1.5">
+          <span className="text-accent">$</span> <span className="text-fg">npm run dev</span>
+        </div>
+        <div><span className="text-cool">GET</span> <span className="text-fg">/health</span> <span className="text-accent">200</span></div>
+        <div><span className="text-cool">GET</span> <span className="text-fg">/docs</span> <span className="text-muted">OpenAPI 3.1, live</span></div>
+        <div className="pt-1.5">
+          <span className="text-accent">$</span>{" "}
+          <span className="inline-block h-3.5 w-2 translate-y-0.5 bg-fg animate-[blink_1.1s_steps(1)_infinite]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SnapidVisual() {
+  const calls: [string, React.ReactNode][] = [
+    ["snapid()", "7mQx3KzVdPq9TfRw2hNbLs"],
+    ["snapid({ size: 16 })", "Hk4vZ8pWcJ2nRt6y"],
+    [
+      "snapid({ time: true })",
+      <>
+        <span className="text-accent">2cXvT9fh</span>Lw3RkPq8MnD5bG
+      </>,
+    ],
+    ['snapid({ alphabet: "hex" })', "9f1c4e7a02bd58c36e91f0a7d4b2c815"],
+  ];
+  return (
+    <div className={`${frame} flex flex-col gap-4`}>
+      <div className={`${panel} num flex-1 space-y-3 overflow-hidden p-4 text-[12px]`}>
+        <div className="text-muted">
+          <span className="text-cool">import</span> snapid <span className="text-cool">from</span>{" "}
+          <span className="text-accent">&quot;snapid&quot;</span>;
+        </div>
+        {calls.map(([call, out], i) => (
+          <div key={call} className="border-t border-line/70 pt-3">
+            <div className="text-fg">{call}</div>
+            <div className="mt-1 flex items-center gap-2 break-all text-muted">
+              <span className="text-dim">→</span>
+              <span className={i === 0 ? "text-fg" : ""}>{out}</span>
+              {i === 0 && (
+                <span className="inline-block h-3.5 w-1.5 shrink-0 bg-accent animate-[blink_1.1s_steps(1)_infinite]" />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="num grid grid-cols-3 gap-3 text-[12px]">
+        {[["dependencies", "0"], ["gzipped", "~2 kB"], ["entropy", "128.9 bits"]].map(([k, v]) => (
+          <div key={k} className={`${panel} px-3 py-2.5`}>
+            <div className="text-muted">{k}</div>
+            <div className="mt-1 text-[15px] text-fg">{v}</div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -195,6 +257,7 @@ export const visuals: Record<VisualKey, () => React.JSX.Element> = {
   memoryos: MemoryOSVisual,
   miniurl: MiniUrlVisual,
   menpack: MenPackVisual,
+  snapid: SnapidVisual,
   myapi: MyApiVisual,
   algovisual: AlgoVisualVisual,
 };

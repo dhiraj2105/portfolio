@@ -5,6 +5,7 @@ export type VisualKey =
   | "memoryos"
   | "miniurl"
   | "menpack"
+  | "snapid"
   | "myapi"
   | "algovisual";
 
@@ -52,17 +53,34 @@ export const projects: Project[] = [
   {
     slug: "men-pack",
     name: "Men-Pack",
-    context: "npm package",
-    summary: "One command to scaffold a production-ready Express backend.",
+    context: "Open-source CLI on npm, v3.2.2",
+    summary: "From an empty folder to a production-ready Node.js API in one command.",
     description:
-      "An open-source generator for MongoDB, Express and Node backends with reusable modules and sensible defaults. Releases publish automatically through CI/CD.",
-    metric: { value: "500+", label: "developers using it, about half the setup time" },
-    tags: ["TypeScript", "Node.js", "MongoDB", "CI/CD"],
+      "An opinionated scaffolding CLI. Pick Express, Fastify or NestJS, MongoDB, PostgreSQL or SQLite, and TypeScript or JavaScript; get security defaults, startup checks, a health endpoint, tests, Docker Compose and live OpenAPI 3.1 docs. It keeps helping after day one: generating resources with rollback on failure, with JSON output and dry runs for CI and AI agents.",
+    metric: { value: "18", label: "framework, database and language combinations, every one covered by the test suite" },
+    tags: ["TypeScript", "Node.js", "Express", "Fastify", "NestJS", "MongoDB", "PostgreSQL", "Docker", "CI/CD"],
     links: {
+      live: "https://dhiraj2105.github.io/men-pack/",
       package: "https://www.npmjs.com/package/men-pack",
       code: "https://github.com/dhiraj2105/men-pack",
     },
     visual: "menpack",
+  },
+  {
+    slug: "snapid",
+    name: "snapid",
+    context: "Open-source library on npm, v2.0.0",
+    summary: "Short IDs nobody can guess, with zero dependencies.",
+    description:
+      "A short, secure ID generator for Node.js, browsers and Deno. It draws from Web Crypto with rejection sampling so every character is equally likely, offers base58, base62 and hex alphabets, exact lengths from 1 to 1024, an optional time-sortable prefix and strict option validation. Ships TypeScript types and publishes from GitHub Actions with npm provenance.",
+    metric: { value: "~2 kB", label: "gzipped, 0 dependencies, 128.9 bits of randomness by default" },
+    tags: ["TypeScript", "JavaScript", "Node.js", "CI/CD"],
+    links: {
+      live: "https://dhiraj2105.github.io/snapid/",
+      package: "https://www.npmjs.com/package/snapid",
+      code: "https://github.com/dhiraj2105/snapid",
+    },
+    visual: "snapid",
   },
   {
     slug: "myapi",
