@@ -10,6 +10,17 @@ import { edges, nodes, type JourneyKind, type NodeId, type SysNode } from "./sys
 // WebGL is not needed for first paint; load it after hydration.
 const PacketLayer = dynamic(() => import("./PacketLayer"), { ssr: false });
 
+// When the CSS intro (.map-node / .map-late in globals.css) has settled, in ms
+// from navigation start. Packets start flowing then.
+const INTRO_MS = 2300;
+
+// Each node starts in a small pile at the map's centre, not on one exact point.
+const pile = (i: number) => {
+  const a = i * 2.4;
+  const r = 4 + i * 2;
+  return [Math.cos(a) * r, Math.sin(a) * r];
+};
+
 function Inspector({ node, id, className = "" }: { node: SysNode; id: string; className?: string }) {
   return (
     <div id={id} aria-live="polite" className={className}>
@@ -34,6 +45,7 @@ export default function SystemMap() {
   const [pinned, setPinned] = useState<NodeId>("redis");
   const activeRef = useRef<NodeId | null>(null);
   const vertical = useMediaQuery("(max-width: 639px)");
+  const [introDone, setIntroDone] = useState(false);
   const verticalRef = useRef(vertical);
   const dotRefs = useRef<Partial<Record<NodeId, HTMLSpanElement | null>>>({});
   const stats = useRef({ total: 0, hit: 0, miss: 0 });
@@ -68,6 +80,12 @@ export default function SystemMap() {
     verticalRef.current = vertical;
   }, [vertical]);
 
+  // Hold the packets back until the nodes have spread to their places.
+  useEffect(() => {
+    const id = setTimeout(() => setIntroDone(true), Math.max(0, INTRO_MS - performance.now()));
+    return () => clearTimeout(id);
+  }, []);
+
   // Counters update the DOM directly (no React re-render per request).
   useEffect(() => {
     const id = setInterval(() => {
@@ -100,9 +118,9 @@ export default function SystemMap() {
         </span>
       </div>
 
-      <div className="relative mx-4 my-5 aspect-[4/5] sm:mx-5 sm:aspect-[16/10]" onMouseLeave={() => hover(null)}>
+      <div className="relative mx-4 my-5 aspect-[4/5] [container-type:size] sm:mx-5 sm:aspect-[16/10]" onMouseLeave={() => hover(null)}>
         {/* simulated counters, top-left quadrant */}
-        <dl className="num absolute left-0 top-0 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-[11px] text-muted md:text-xs" aria-hidden>
+        <dl className="map-late num absolute left-0 top-0 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-[11px] text-muted md:text-xs" aria-hidden>
           <dt>requests</dt>
           <dd className="text-right text-fg"><span ref={totalRef}>0</span></dd>
           <dt>cache hit</dt>
@@ -110,7 +128,7 @@ export default function SystemMap() {
           <dt className="col-span-2 text-dim">simulated traffic</dt>
         </dl>
 
-        <svg viewBox={vertical ? "0 0 80 100" : "0 0 100 80"} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
+        <svg viewBox={vertical ? "0 0 80 100" : "0 0 100 80"} preserveAspectRatio="none" className="map-late absolute inset-0 h-full w-full" aria-hidden>
           {edges.map((e) => (
             <polyline
               key={`${e.from}-${e.to}`}
@@ -125,19 +143,26 @@ export default function SystemMap() {
           ))}
         </svg>
 
-        <PacketLayer activeRef={activeRef} verticalRef={verticalRef} onPing={ping} onDone={done} />
+        {introDone && <PacketLayer activeRef={activeRef} verticalRef={verticalRef} onPing={ping} onDone={done} />}
 
         <ul className="absolute inset-0" aria-label="Components of a system I build">
-          {nodes.map((n) => {
+          {nodes.map((n, i) => {
             const on = n.id === current;
+            const left = vertical ? (n.y / 80) * 100 : n.x;
+            const top = vertical ? n.x : (n.y / 80) * 100;
+            const [jx, jy] = pile(i);
             return (
               <li
                 key={n.id}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
+                className="map-node absolute -translate-x-1/2 -translate-y-1/2"
                 style={
-                  vertical
-                    ? { left: `${(n.y / 80) * 100}%`, top: `${n.x}%` }
-                    : { left: `${n.x}%`, top: `${(n.y / 80) * 100}%` }
+                  {
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    "--n": i,
+                    "--dx": `calc(${(50 - left).toFixed(2)}cqw + ${jx.toFixed(1)}px)`,
+                    "--dy": `calc(${(50 - top).toFixed(2)}cqh + ${jy.toFixed(1)}px)`,
+                  } as React.CSSProperties
                 }
               >
                 <button
@@ -166,7 +191,7 @@ export default function SystemMap() {
         </ul>
 
         {/* inspector in the empty bottom-left quadrant on larger screens */}
-        <Inspector id="system-inspector" node={shown} className="absolute bottom-0 left-0 hidden w-[46%] xl:block" />
+        <Inspector id="system-inspector" node={shown} className="map-late absolute bottom-0 left-0 hidden w-[46%] xl:block" />
       </div>
 
       <Inspector id="system-inspector-m" node={shown} className="border-t border-line px-4 py-4 md:px-5 xl:hidden" />

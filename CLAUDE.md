@@ -66,6 +66,7 @@ components/
 - **Section headers:** use `<SectionHeader route="/work" …>`. The green mono route mirrors the anchor or page, and the navbar shows the same route as you scroll (and the pathname on other pages).
 - **Motion:**
   - The hero entrance is the CSS `.rise` class with a `--i` stagger, so it runs before hydration.
+  - The hero map intro is CSS too (`.map-node`, `.map-late` in `globals.css`): nodes gather at the map's centre, float, then spread to their places; lines, counters and inspector fade in after. Packets start at `INTRO_MS` in `SystemMap.tsx`, so keep it in step with the CSS timings.
   - Section reveals use the CSS `.reveal` class (scroll-driven `animation-timeline: view()`), a progressive enhancement that needs no JS.
   - `MotionConfig reducedMotion="user"` and a CSS `prefers-reduced-motion` block both stay.
 - **Hero map:**
