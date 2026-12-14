@@ -2,7 +2,7 @@
 
 # CLAUDE.md
 
-Personal portfolio for Dhiraj Kumar, a backend-heavy full-stack developer. It has a home page plus `/blog`; a newsletter is planned. Deployed on Vercel at https://dhiraj-one.vercel.app.
+Personal portfolio for Dhiraj Kumar, a backend-heavy full-stack developer. It has a home page plus `/blog`; a newsletter is planned. Deployed on Vercel at https://dhirajkumar.co.in (DNS stays at GoDaddy, pointing at Vercel; the old https://dhiraj-one.vercel.app redirects there).
 
 ## Stack
 

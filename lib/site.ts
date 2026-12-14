@@ -3,7 +3,7 @@
 
 export const site = {
   name: "Dhiraj Kumar",
-  url: "https://dhiraj-one.vercel.app",
+  url: "https://dhirajkumar.co.in",
   locale: "en_US",
   title: "Dhiraj Kumar, Full-Stack Software Developer",
   shortDescription: "Full-stack software developer, backend heavy.",
