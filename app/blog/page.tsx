@@ -8,12 +8,13 @@ import { createMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
 
 const description =
-  "Writing by Dhiraj Kumar on backend systems, performance and building software from first principles.";
+  "Writing by Dhiraj Kumar on backend systems, caching, APIs and performance: how real software is built, measured and made faster, from first principles.";
 
 export const metadata = createMetadata({
-  title: "Blog",
+  title: "Backend engineering blog",
   description,
   path: "/blog",
+  image: "/opengraph-image",
 });
 
 export default function BlogIndex() {

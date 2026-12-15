@@ -36,6 +36,9 @@ export function createMetadata({
   noIndex,
 }: PageMetaInput = {}): Metadata {
   const url = absoluteUrl(path);
+  // Only set when given: an explicit image here would override a route's own
+  // opengraph-image file (each blog post has one). Pages whose openGraph is set
+  // here but have no image file (like /blog) should pass image: "/opengraph-image".
   const images = image ? [{ url: image, width: 1200, height: 630 }] : undefined;
 
   return {

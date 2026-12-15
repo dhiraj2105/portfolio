@@ -7,8 +7,9 @@ export const site = {
   locale: "en_US",
   title: "Dhiraj Kumar, Full-Stack Software Developer",
   shortDescription: "Full-stack software developer, backend heavy.",
+  // Meta description for the home page: keep it under ~160 characters, or Google cuts it off.
   description:
-    "Dhiraj Kumar is a backend-heavy full-stack software developer at Kimbly Labs, building low-latency trading systems, APIs, caching layers and cloud deployments with Node.js, Python, Spring Boot, Redis, PostgreSQL, Next.js and AWS.",
+    "Dhiraj Kumar, backend-heavy full-stack developer at Kimbly Labs: low-latency trading systems, APIs, Redis caching and AWS deployments with Node.js and Python.",
   jobTitle: "Full-Stack Software Developer",
   employer: { name: "Kimbly Labs", url: "https://www.kimbly.in/" },
   email: "dkskp2005@gmail.com",
