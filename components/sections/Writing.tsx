@@ -1,13 +1,17 @@
 import Link from "next/link";
-import { Rss } from "lucide-react";
+import { ArrowRight, Rss } from "lucide-react";
 
-import { ExternalList, PostList } from "@/components/blog/PostList";
+import { EmptyPosts, ExternalList, PostCard, PostRow } from "@/components/blog/PostList";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, pickFeatured } from "@/lib/blog";
 import { externalWriting } from "@/lib/data";
 
 export default function Writing() {
-  const latest = getAllPosts().slice(0, 3);
+  // One featured card plus two compact rows keeps this section the same height
+  // however many posts exist; the full list, search and tags live on /blog.
+  const posts = getAllPosts();
+  const featured = pickFeatured(posts);
+  const more = posts.filter((p) => p !== featured).slice(0, 2);
 
   return (
     <section id="writing" aria-labelledby="writing-title" className="border-t border-line py-28 md:py-36">
@@ -38,7 +42,31 @@ export default function Writing() {
         </div>
 
         <div className="reveal space-y-12">
-          <PostList posts={latest} />
+          {featured ? (
+            <div>
+              <PostCard post={featured} featured as="h3" />
+              {more.length > 0 && (
+                <ul className="mt-2 divide-y divide-line">
+                  {more.map((p) => (
+                    <li key={p.slug}>
+                      <PostRow post={p} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {posts.length > 1 + more.length && (
+                <Link
+                  href="/blog"
+                  className="group mt-4 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-fg"
+                >
+                  All {posts.length} posts
+                  <ArrowRight size={14} aria-hidden className="transition-transform duration-500 ease-bounce group-hover:translate-x-1" />
+                </Link>
+              )}
+            </div>
+          ) : (
+            <EmptyPosts />
+          )}
           {externalWriting.length > 0 && (
             <div>
               <h3 className="mb-3 text-sm text-muted">Published elsewhere</h3>

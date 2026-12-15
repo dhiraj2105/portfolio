@@ -9,6 +9,7 @@
 //   updated: 2027-02-01      (optional)
 //   tags: [Redis, Caching]   (optional)
 //   draft: true              (optional; drafts show only in `npm run dev`)
+//   featured: true           (optional; pins the post as the featured one)
 //   ---
 
 import fs from "node:fs";
@@ -17,17 +18,9 @@ import { Marked, type Tokens } from "marked";
 
 const DIR = path.join(process.cwd(), "content", "blog");
 
-export type PostMeta = {
-  slug: string;
-  title: string;
-  description: string;
-  date: string;
-  updated?: string;
-  tags: string[];
-  draft: boolean;
-  readingMinutes: number;
-  wordCount: number;
-};
+import type { PostMeta } from "./blog-meta";
+
+export { formatDate, pickFeatured, type PostMeta } from "./blog-meta";
 
 export type Post = PostMeta & { html: string; headings: { id: string; text: string; depth: number }[] };
 
@@ -121,6 +114,7 @@ function readFiles() {
         updated: data.updated ? String(data.updated) : undefined,
         tags: Array.isArray(data.tags) ? data.tags : data.tags ? [String(data.tags)] : [],
         draft: data.draft === true,
+        featured: data.featured === true,
         readingMinutes: Math.max(1, Math.round(words / 220)),
         wordCount: words,
       };
@@ -158,11 +152,3 @@ export function getRelatedPosts(slug: string, limit = 3): PostMeta[] {
     .slice(0, limit)
     .map((x) => x.p);
 }
-
-export const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });

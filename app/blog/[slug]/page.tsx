@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { JsonLd, personId } from "@/components/seo/JsonLd";
-import { PostList } from "@/components/blog/PostList";
+import { PostRow } from "@/components/blog/PostList";
 import { formatDate, getAllPosts, getPost, getRelatedPosts } from "@/lib/blog";
 import { createMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
@@ -138,9 +138,13 @@ export default async function PostPage({ params }: Props) {
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-20 max-w-[70ch]">
           <h2 id="related-title" className="text-sm text-muted">Related posts</h2>
-          <div className="mt-2">
-            <PostList posts={related} />
-          </div>
+          <ul className="mt-3 divide-y divide-line border-y border-line">
+            {related.map((p) => (
+              <li key={p.slug}>
+                <PostRow post={p} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

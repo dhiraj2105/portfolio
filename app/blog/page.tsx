@@ -1,6 +1,7 @@
 import { Rss } from "lucide-react";
 
-import { ExternalList, PostList } from "@/components/blog/PostList";
+import BlogBrowser from "@/components/blog/BlogBrowser";
+import { EmptyPosts, ExternalList } from "@/components/blog/PostList";
 import { JsonLd, personId } from "@/components/seo/JsonLd";
 import { getAllPosts } from "@/lib/blog";
 import { externalWriting } from "@/lib/data";
@@ -58,7 +59,7 @@ export default function BlogIndex() {
       </div>
 
       <div className="rise mt-16" style={{ "--i": 3 } as React.CSSProperties}>
-        <PostList posts={posts} />
+        {posts.length > 0 ? <BlogBrowser posts={posts} /> : <EmptyPosts />}
       </div>
 
       {externalWriting.length > 0 && (

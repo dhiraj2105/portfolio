@@ -10,7 +10,9 @@ draft: true
 How to publish a post
 1. Copy this file to content/blog/<slug>.md. The file name becomes the URL: /blog/<slug>.
    Files starting with "_" (like this one) are never published.
-2. Fill in the front matter above. `date` is YYYY-MM-DD. Optional fields: `updated`, `tags`.
+2. Fill in the front matter above. `date` is YYYY-MM-DD. Optional fields: `updated`, `tags`,
+   `featured: true` (pins the post as the big card on /blog and the home page; otherwise
+   the newest post is featured).
 3. While `draft: true`, the post shows only in `npm run dev`. Delete that line (or set
    it to false) to publish.
 4. Commit and deploy. The post is added to /blog, the home page, the RSS feed and
