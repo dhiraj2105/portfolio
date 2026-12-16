@@ -7,8 +7,10 @@ type PageMetaInput = {
   description?: string;
   /** Route path, e.g. "/blog/my-post". Used for canonical + og:url. */
   path?: string;
-  /** Absolute or root-relative image. Defaults to the route's opengraph-image. */
+  /** Absolute or root-relative 1200x630 PNG. Defaults to the route's opengraph-image file, if any. */
   image?: string;
+  /** Alt text for `image`. */
+  imageAlt?: string;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -29,6 +31,7 @@ export function createMetadata({
   description = site.description,
   path = "/",
   image,
+  imageAlt,
   type = "website",
   publishedTime,
   modifiedTime,
@@ -37,9 +40,12 @@ export function createMetadata({
 }: PageMetaInput = {}): Metadata {
   const url = absoluteUrl(path);
   // Only set when given: an explicit image here would override a route's own
-  // opengraph-image file (each blog post has one). Pages whose openGraph is set
-  // here but have no image file (like /blog) should pass image: "/opengraph-image".
-  const images = image ? [{ url: image, width: 1200, height: 630 }] : undefined;
+  // opengraph-image file. Pages whose openGraph is set here but have no image
+  // file pass one: /blog uses "/opengraph-image", posts their
+  // /blog/<slug>/opengraph-image route.
+  const images = image
+    ? [{ url: image, width: 1200, height: 630, type: "image/png", ...(imageAlt && { alt: imageAlt }) }]
+    : undefined;
 
   return {
     title,

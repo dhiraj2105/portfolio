@@ -3,17 +3,23 @@ import { ImageResponse } from "next/og";
 import { formatDate, getAllPosts, getPost } from "@/lib/blog";
 import { site } from "@/lib/site";
 
-// Social card for each post (og:image and twitter:image), generated at build
-// time. Same look as the site card in app/opengraph-image.tsx.
-export const alt = `Blog post by ${site.name}`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// Social card for each post, served at /blog/<slug>/opengraph-image and
+// generated at build time. Same look as the site card in app/opengraph-image.tsx.
+//
+// This is a route handler, not the opengraph-image.tsx file convention: inside
+// a route group like (site), Next appends a hash to file-convention image URLs
+// (/opengraph-image-fx5gi7). A plain route keeps the URL stable for shared links
+// and the BlogPosting JSON-LD. The post page sets og:image to this URL itself.
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+const size = { width: 1200, height: 630 };
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
 }
 
-export default async function PostImage({ params }: { params: Promise<{ slug: string }> }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = getPost(slug);
   const title = post?.title ?? site.name;

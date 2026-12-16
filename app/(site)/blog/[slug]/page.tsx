@@ -25,6 +25,8 @@ export async function generateMetadata({ params }: Props) {
     title: post.title,
     description: post.description,
     path: `/blog/${post.slug}`,
+    image: `/blog/${post.slug}/opengraph-image`,
+    imageAlt: post.title,
     type: "article",
     publishedTime: post.date,
     modifiedTime: post.updated,

@@ -26,11 +26,14 @@ There are no tests. To verify a change, run `npm run lint` and `npm run build`. 
 
 ```
 app/
-  layout.tsx            # fonts, site-wide metadata, RSS alternate, JSON-LD, Navbar/Footer/CommandPalette/CustomCursor
-  page.tsx              # Hero, Experience, Work, Stack, Writing, Contact (this order)
-  blog/page.tsx         # blog index (own posts + "published elsewhere")
-  blog/[slug]/page.tsx  # post page: SSG from Markdown, dynamicParams=false, article JSON-LD, TOC
-  blog/rss.xml/route.ts # RSS feed (force-static)
+  layout.tsx            # root shell only: <html>, fonts, site-wide metadata, RSS alternate
+  (site)/layout.tsx     # public pages: wraps them in components/layout/SiteChrome (route groups don't change URLs)
+  (site)/page.tsx       # Hero, Experience, Work, Stack, Writing, Contact (this order)
+  (site)/blog/page.tsx  # blog index (own posts + "published elsewhere")
+  (site)/blog/[slug]/page.tsx  # post page: SSG from Markdown, dynamicParams=false, article JSON-LD, TOC
+  (site)/blog/[slug]/opengraph-image/route.tsx  # per-post social card (a route, see Conventions)
+  (site)/blog/rss.xml/route.ts # RSS feed (force-static)
+  not-found.tsx         # renders inside the bare root layout, so it wraps itself in SiteChrome
   sitemap.ts robots.ts manifest.ts opengraph-image.tsx not-found.tsx
 lib/
   site.ts               # SINGLE source for name, domain, email, links, résumé path
@@ -41,7 +44,7 @@ lib/
 content/blog/            # Markdown posts; _template.md documents front matter (files starting with _ are ignored)
 components/
   hero/                 # system.ts (nodes, edges, journeys), SystemMap (UI), PacketLayer (WebGL)
-  layout/               # Navbar (live "~/route" indicator, active pill, palette trigger), Footer
+  layout/               # SiteChrome (skip link, site JSON-LD, Navbar, Footer, palette, cursor, interactions, grain, Vercel Analytics), Navbar (live "~/route" indicator, active pill, palette trigger), Footer
   sections/             # one per home-page section; Timeline is the client half of Experience
   blog/PostList.tsx     # PostList (own posts) and ExternalList (Medium etc.)
   ui/                   # CustomCursor, CommandPalette (⌘K / Ctrl+K; also the mobile menu), SectionHeader
@@ -109,10 +112,16 @@ components/
   - Drafts render only in dev.
   - Posts flow automatically to /blog, the home Writing section, RSS and the sitemap.
   - Styles are in `.prose-post` in `globals.css`.
-  - SEO is built in for every post: canonical URL, OG/Twitter tags, a per-post social card (`app/blog/[slug]/opengraph-image.tsx`), BlogPosting and BreadcrumbList JSON-LD, sitemap, RSS and "Related posts" (shared tags). When writing or editing a post, follow the SEO checklist in `content/blog/_template.md`: title 40-60 characters, description 120-160, several links to primary sources, at least one internal link, and alt text on images.
-  - `roadmap.md` holds the SEO, analytics and admin-dashboard plan.
+  - SEO is built in for every post: canonical URL, OG/Twitter tags, a per-post social card (`app/(site)/blog/[slug]/opengraph-image/route.tsx`, served at `/blog/<slug>/opengraph-image`; the post's `og:image` is set explicitly in `generateMetadata`), BlogPosting and BreadcrumbList JSON-LD, sitemap, RSS and "Related posts" (shared tags). When writing or editing a post, follow the SEO checklist in `content/blog/_template.md`: title 40-60 characters, description 120-160, several links to primary sources, at least one internal link, and alt text on images.
+  - `project_plan/` (gitignored, local only) holds the plans: `roadmap.md` (SEO and content) and `analytics_roadmap.md` (first-party analytics, the `/admin` dashboard and its email/password sign-in). Read `analytics_roadmap.md` before building any analytics or admin feature: its performance budget (public pages stay static) and auth rules are binding. The admin account is created only by the gitignored local script `scripts/local/set-admin.mjs`: never add sign-up or account creation to the app, and never add that script to `package.json`.
   - External articles (Medium) are a separate list (`externalWriting` in `lib/data.ts`), are never mixed with own posts, and are not in RSS.
 - **Cursor:** uses event delegation. Anything matching `a, button, .interactive, [data-cursor]` enlarges the ring, and `data-cursor="Label"` shows a labelled pill.
+- **Route groups:** public pages live in `app/(site)/`, so `/admin` can have its own layout without the public chrome or tracking. Don't use metadata *file* conventions (`opengraph-image.tsx` and the like) inside a route group: Next appends a hash to their URLs (`/opengraph-image-fx5gi7`). Use a route handler at a stable path, and set the metadata explicitly (as the post card does). Root-level metadata files in `app/` are fine.
+- **Env:** exactly two files.
+  - `.env` is gitignored. It holds `MONGODB_URI` (production, database `portfolio`) and `MONGODB_URI_DEV` (development, database `portfolio_dev`). Never read the values out or print them.
+  - `.env.example` is the committed template, with no real values.
+  - Only a Vercel Production deployment (`VERCEL_ENV=production`) uses `MONGODB_URI`. Everything else uses the dev database: `npm run dev`, local production builds and previews.
+  - Scripts that touch a database need an explicit `--dev` or `--prod`.
 - **Identity and domain:** change them in `lib/site.ts` only.
 - **OG image:** repeats the hero (name, "backend heavy", the Redis path, 800 → 300 ms). Keep the two in sync.
 - **External links:** use `target="_blank" rel="noopener noreferrer"`.
