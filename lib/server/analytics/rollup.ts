@@ -21,18 +21,29 @@ import type { AnyBulkWriteOperation, Db, Document } from "mongodb";
 // - Visit: a visitor's page views with gaps under 30 minutes (gap = from the
 //   end of one page view, start + total_s, to the start of the next).
 // - Bounce: a visit with one page view and under 10 s engaged.
-// - Countries, devices, OS, browsers and viewports count visitors (first page
-//   view of the day); channels and referrers count visits (by their entry).
+// - Countries, regions, devices, OS, browsers, viewports and languages count
+//   visitors (first page view of the day); channels, referrers and campaigns
+//   count visits (by their entry).
+// - Filters (dashboard, section 10) select visits: a visit is kept if it
+//   matches every filter (country and device of its first page view, channel
+//   and referrer of its entry, and "page" = it viewed that path).
+//
+// Version 2 added regions, languages, campaigns, engaged_hist and hours to
+// daily_site, and bounces and channels to daily_pages. catchUp() rebuilds
+// days made by an older version while their raw events still exist.
 
-export const ROLLUP_VERSION = 1;
+export const ROLLUP_VERSION = 2;
 const VISIT_GAP_MS = 30 * 60_000;
 const BOUNCE_S = 10;
 const SPILL_MS = 6 * 60 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 const MAX_DAYS_PER_CALL = 31;
+const RAW_TTL_DAYS = 400;
+/** Engaged-time histogram buckets (seconds): <10, 10-30, 30-60, 60-180, 180-600, 600+. */
+export const ENGAGED_BUCKETS = [10, 30, 60, 180, 600];
 const TOP = 20;
 
-type Raw = {
+export type Raw = {
   ts: Date;
   m: { n: string; path: string };
   route: string;
@@ -41,19 +52,23 @@ type Raw = {
   at_s: number;
   props?: Record<string, string | number>;
   ref?: { domain?: string; channel: string };
-  geo?: { country?: string };
+  utm?: { source?: string; medium?: string; campaign?: string };
+  geo?: { country?: string; region?: string };
   ua?: { device?: string; os?: string; browser?: string };
   vw?: string;
 };
 
 export type KN = { k: string; n: number };
 
+export type Filter = { page?: string; country?: string; device?: string; channel?: string; referrer?: string };
+
 // ---------- small helpers ----------
 
 /** Start of an IST day ("2026-12-16") as a Date. */
 export const dayStart = (day: string) => new Date(`${day}T00:00:00+05:30`);
 export const istDayOf = (d: Date) => new Date(d.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
-const addDays = (day: string, n: number) => istDayOf(new Date(dayStart(day).getTime() + n * DAY_MS));
+const istHour = (d: Date) => new Date(d.getTime() + 5.5 * 3_600_000).getUTCHours();
+export const addDays = (day: string, n: number) => istDayOf(new Date(dayStart(day).getTime() + n * DAY_MS));
 
 function quantile(values: number[], q: number) {
   if (!values.length) return 0;
@@ -94,14 +109,16 @@ const COUNTED_NUMBERS = new Set(["position", "depth", "page", "block", "on"]);
 
 // ---------- the summary ----------
 
-export type DaySummary = ReturnType<typeof compute>;
+export type DaySummary = ReturnType<typeof computeDay>;
+
+export const RAW_PROJECTION = { _id: 0, ts: 1, m: 1, route: 1, pv: 1, v: 1, at_s: 1, props: 1, ref: 1, utm: 1, geo: 1, ua: 1, vw: 1 };
 
 /** Every daily_* document for one IST day, from raw_events. Writes nothing. */
 export async function summarizeDay(db: Db, day: string) {
   const start = dayStart(day);
   const end = new Date(start.getTime() + DAY_MS);
   const raw = db.collection<Raw>("raw_events");
-  const projection = { _id: 0, ts: 1, m: 1, route: 1, pv: 1, v: 1, at_s: 1, props: 1, ref: 1, geo: 1, ua: 1, vw: 1 };
+  const projection = RAW_PROJECTION;
   const events = await raw.find({ ts: { $gte: start, $lt: end } }, { projection }).toArray();
   // Late events of page views that began today (reads that ran past midnight).
   const pvs = new Set(events.filter((e) => e.m.n === "pageview").map((e) => e.pv));
@@ -111,10 +128,11 @@ export async function summarizeDay(db: Db, day: string) {
       .toArray();
     events.push(...spill.filter((e) => e.m.n !== "pageview"));
   }
-  return compute(day, events);
+  return computeDay(day, events);
 }
 
-function compute(day: string, events: Raw[]) {
+/** All summaries for one day's events; with a filter, only the matching visits count. */
+export function computeDay(day: string, events: Raw[], filter?: Filter) {
   events.sort((a, b) => a.ts.getTime() - b.ts.getTime());
 
   // --- page views ---
@@ -134,13 +152,13 @@ function compute(day: string, events: Raw[]) {
     p.total = Math.max(p.total, Number(e.props?.total_s) || 0);
     p.scroll = Math.max(p.scroll, Number(e.props?.max_scroll) || 0);
   }
-  const pvList = [...pageviews.values()];
+  let pvList = [...pageviews.values()];
   // Other events only count if their page view is today's.
-  const own = events.filter((e) => e.m.n !== "pageview" && e.m.n !== "engagement" && pageviews.has(e.pv));
+  let own = events.filter((e) => e.m.n !== "pageview" && e.m.n !== "engagement" && pageviews.has(e.pv));
 
   // --- visits ---
   type Visit = { v: string; pvs: PV[] };
-  const visits: Visit[] = [];
+  let visits: Visit[] = [];
   for (const [v, list] of group(pvList, (p) => p.v)) {
     let cur: Visit | null = null;
     let lastEnd = 0;
@@ -153,6 +171,24 @@ function compute(day: string, events: Raw[]) {
       cur.pvs.push(p);
       lastEnd = Math.max(lastEnd, t + p.total * 1000);
     }
+  }
+  const entryRef = (x: Visit) => x.pvs.find((p) => p.ref)?.ref;
+  if (filter && Object.values(filter).some(Boolean)) {
+    const f = filter;
+    visits = visits.filter((x) => {
+      const first = x.pvs[0];
+      const ref = entryRef(x);
+      return (
+        (!f.country || (first.geo?.country ?? "unknown") === f.country) &&
+        (!f.device || first.ua?.device === f.device) &&
+        (!f.channel || (ref?.channel ?? "direct") === f.channel) &&
+        (!f.referrer || ref?.domain === f.referrer) &&
+        (!f.page || x.pvs.some((p) => p.m.path === f.page))
+      );
+    });
+    const kept = new Set(visits.flatMap((x) => x.pvs.map((p) => p.pv)));
+    pvList = pvList.filter((p) => kept.has(p.pv));
+    own = own.filter((e) => kept.has(e.pv));
   }
   const entryOf = new Set(visits.map((x) => x.pvs[0].pv));
   const exitOf = new Set(visits.map((x) => x.pvs[x.pvs.length - 1].pv));
@@ -167,10 +203,24 @@ function compute(day: string, events: Raw[]) {
   };
   const channels = new Counter();
   const referrers = new Counter();
+  const campaigns = new Counter();
+  const visitOfEntry = new Map<string, Visit>();
   for (const x of visits) {
-    const ref = x.pvs.find((p) => p.ref)?.ref;
+    const ref = entryRef(x);
     channels.add(ref?.channel ?? "direct");
     referrers.add(ref?.domain);
+    const utm = x.pvs.find((p) => p.utm)?.utm;
+    if (utm) campaigns.add([utm.source ?? "-", utm.medium ?? "-", utm.campaign ?? "-"].join(" / "));
+    visitOfEntry.set(x.pvs[0].pv, x);
+  }
+  const hist = [0, 0, 0, 0, 0, 0];
+  const hoursPv = Array<number>(24).fill(0);
+  const hoursV = Array.from({ length: 24 }, () => new Set<string>());
+  for (const p of pvList) {
+    if (p.engagedSeen) hist[ENGAGED_BUCKETS.filter((b) => p.engaged >= b).length]++;
+    const h = istHour(p.ts);
+    hoursPv[h]++;
+    hoursV[h].add(p.v);
   }
   const engagedVals = pvList.filter((p) => p.engagedSeen).map((p) => p.engaged);
   const site = {
@@ -183,19 +233,33 @@ function compute(day: string, events: Raw[]) {
     engaged_n: engagedVals.length,
     engaged_med_s: median(engagedVals),
     countries: by((p) => p.geo?.country ?? "unknown"),
+    regions: by((p) => (p.geo?.country && p.geo.region ? `${p.geo.country}-${p.geo.region}` : undefined)),
+    languages: by((p) => (typeof p.props?.lang === "string" ? p.props.lang : undefined)),
     devices: by((p) => p.ua?.device),
     os: by((p) => p.ua?.os),
     browsers: by((p) => p.ua?.browser),
     viewports: by((p) => p.vw),
     channels: channels.top(),
     referrers: referrers.top(50),
+    campaigns: campaigns.top(),
+    engaged_hist: hist,
+    hours: { pageviews: hoursPv, visitors: hoursV.map((x) => x.size) },
   };
 
   // --- pages ---
   const pages = [...group(pvList, (p) => p.m.path)].map(([path, list]) => {
     const eng = list.filter((p) => p.engagedSeen);
     const refs = new Counter();
-    for (const p of list) if (entryOf.has(p.pv)) refs.add(p.ref?.domain);
+    const chans = new Counter();
+    let bounces = 0;
+    for (const p of list) {
+      const visit = visitOfEntry.get(p.pv);
+      if (!visit) continue;
+      const ref = entryRef(visit);
+      refs.add(ref?.domain);
+      chans.add(ref?.channel ?? "direct");
+      if (isBounce(visit)) bounces++;
+    }
     return {
       day,
       path,
@@ -204,11 +268,13 @@ function compute(day: string, events: Raw[]) {
       visitors: new Set(list.map((p) => p.v)).size,
       entries: list.filter((p) => entryOf.has(p.pv)).length,
       exits: list.filter((p) => exitOf.has(p.pv)).length,
+      bounces,
       engaged_s: eng.reduce((a, p) => a + p.engaged, 0),
       engaged_n: eng.length,
       engaged_med_s: median(eng.map((p) => p.engaged)),
       scroll_med: median(eng.map((p) => p.scroll)),
       referrers: refs.top(),
+      channels: chans.top(),
     };
   });
 
@@ -353,23 +419,26 @@ export async function rollupDay(db: Db, day: string) {
 
 /**
  * Rolls up every finished IST day after the last one summarised (or from the
- * first raw event), up to yesterday, at most 31 per call. Days are done in
+ * first raw event), up to yesterday, then rebuilds days summarised by an older
+ * ROLLUP_VERSION whose raw events still exist. At most 31 days per call, in
  * order, so a call cut short resumes where it stopped.
  */
 export async function catchUp(db: Db, now = new Date()) {
   const today = istDayOf(now);
-  const last = await db
-    .collection<{ _id: string; day: string }>("rollup_state")
-    .find({}, { sort: { day: -1 }, limit: 1, projection: { day: 1 } })
-    .next();
+  const state = db.collection<{ _id: string; day: string; version: number }>("rollup_state");
+  const last = await state.find({}, { sort: { day: -1 }, limit: 1, projection: { day: 1 } }).next();
   let from: string | undefined = last ? addDays(last.day, 1) : undefined;
+  const days: string[] = [];
   if (!from) {
     const first = await db.collection<Raw>("raw_events").find({}, { sort: { ts: 1 }, limit: 1, projection: { ts: 1 } }).next();
-    if (!first) return { done: [] as string[], remaining: 0 };
-    from = istDayOf(first.ts);
+    if (first) from = istDayOf(first.ts);
   }
-  const days: string[] = [];
-  for (let d = from; d < today; d = addDays(d, 1)) days.push(d);
+  if (from) for (let d = from; d < today; d = addDays(d, 1)) days.push(d);
+  const oldest = addDays(today, -(RAW_TTL_DAYS - 1));
+  const outdated = await state
+    .find({ version: { $lt: ROLLUP_VERSION }, day: { $gte: oldest } }, { sort: { day: 1 }, projection: { day: 1 } })
+    .toArray();
+  days.push(...outdated.map((d) => d.day));
   const batch = days.slice(0, MAX_DAYS_PER_CALL);
   for (const d of batch) await rollupDay(db, d);
   return { done: batch, remaining: days.length - batch.length };
