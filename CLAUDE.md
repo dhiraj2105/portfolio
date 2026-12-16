@@ -34,8 +34,12 @@ app/
   (site)/blog/[slug]/opengraph-image/route.tsx  # per-post social card (a route, see Conventions)
   (site)/blog/rss.xml/route.ts # RSS feed (force-static)
   not-found.tsx         # renders inside the bare root layout, so it wraps itself in SiteChrome
+  api/e/route.ts        # analytics collector: always 204, validates, writes in after() (the only dynamic route)
   sitemap.ts robots.ts manifest.ts opengraph-image.tsx not-found.tsx
 lib/
+  analytics/events.ts   # event catalog + sanitize(); shared by tracker and collector (no Node APIs)
+  analytics/client.ts   # the browser tracker (≤ 2 KB gzipped budget; currently ~1 KB)
+  server/               # server-only (import "server-only"): db.ts (env/db selection), analytics/ (ua, referrer, visitor hash, ingest), auth/
   site.ts               # SINGLE source for name, domain, email, links, résumé path
   seo.ts                # createMetadata() for any page (blog posts: type "article")
   blog.ts               # reads content/blog/*.md (front matter + marked); getAllPosts/getPost. Server-only (fs)
@@ -50,6 +54,8 @@ components/
   ui/                   # CustomCursor, CommandPalette (⌘K / Ctrl+K; also the mobile menu), SectionHeader
   project-visuals/      # visuals.tsx (one HTML/SVG mock per VisualKey) + Pausable
   seo/JsonLd.tsx        # Person, WebSite and ProfilePage graph
+  analytics/Tracker.tsx # mounts the tracker; rendered by SiteChrome (public pages only)
+scripts/db-setup.mjs    # creates collections/indexes: node --env-file=.env scripts/db-setup.mjs --dev|--prod
 ```
 
 ## Design system (the user's original palette; keep it)
@@ -96,6 +102,7 @@ components/
   - The map's counters update the DOM directly every 500 ms, so there is no React re-render per packet.
   - Looping CSS animations in project visuals must sit inside `<Pausable>`.
   - `CustomCursor`'s loop sleeps once the ring has settled.
+- **Analytics:** the tracker must stay tiny and start on idle; never add `cookies()`, `headers()` or DB reads to public pages (they must stay ○/●). The build route table may only gain ƒ routes under `/api` and `/admin`. Details: `project_plan/analytics_roadmap.md`.
 - **Load WebGL** through `next/dynamic` with `ssr: false` inside a client component.
 - **Grids:** single-column grids need `grid-cols-[minmax(0,1fr)]`, otherwise wide children (tickers, mono rows) overflow on mobile.
 

@@ -4,6 +4,7 @@
 // renders inside the bare root layout only). /admin does NOT use it.
 import { Analytics } from "@vercel/analytics/next";
 
+import Tracker from "@/components/analytics/Tracker";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -32,6 +33,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       </Providers>
       <div className="grain" aria-hidden="true" />
       <Analytics />
+      <Tracker />
     </>
   );
 }
