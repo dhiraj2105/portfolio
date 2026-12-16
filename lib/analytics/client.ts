@@ -8,6 +8,9 @@
 //   page is hidden or left (or at 20 queued events).
 // - Engaged time: the tab is visible and the reader did something in the last
 //   15 s. Timestamps only, no timers.
+// - Everything else (clicks, section views, read depth, code copies, Web
+//   Vitals) lives in ./extras, loaded lazily right after start, so it costs
+//   the first load nothing.
 // - Add ?debug to a URL to also log every event to the console.
 import type { ClientEvent, EventName } from "./events";
 
@@ -30,18 +33,21 @@ let engaged = 0; // ms from closed activity gaps
 let last: number | null = null; // last activity while visible; null when hidden
 let maxScroll = 0;
 let sentEngaged = -1;
+let ext: typeof import("./extras") | null = null;
 
 const now = () => performance.now();
+export const seconds = () => Math.round(engagedMs() / 1000);
 
 const engagedMs = (t = now()) =>
   Math.min(MAX_ENGAGED_MS, engaged + (last === null ? 0 : Math.min(t - last, IDLE_MS)));
 
-export function track(n: EventName, props?: Record<string, unknown>) {
+export function track(n: EventName, props?: Record<string, unknown>, p = path) {
   if (!on || !pv) return;
-  const e: ClientEvent = { n, p: path, pv, at_s: Math.round(engagedMs() / 1000), ...(props && { props }) };
+  const e: ClientEvent = { n, p, pv, at_s: seconds(), ...(props && { props }) };
   if (debug) console.debug("[analytics]", e);
   queue.push(e);
-  if (queue.length >= 20) flush();
+  // Late events (Web Vitals arrive as the page hides) must not wait in the queue.
+  if (queue.length >= 20 || document.visibilityState === "hidden") flush();
 }
 
 export function flush() {
@@ -74,7 +80,8 @@ function activity() {
 function sendEngagement() {
   if (!pv) return;
   measureScroll();
-  const s = Math.round(engagedMs() / 1000);
+  ext?.check();
+  const s = seconds();
   if (s === sentEngaged) return;
   sentEngaged = s; // cumulative per page view: the server keeps the largest value
   track("engagement", { engaged_s: s, total_s: Math.round((now() - t0) / 1000), max_scroll: maxScroll });
@@ -103,11 +110,12 @@ function beginPage(nav: "load" | "soft") {
     vw: w < 640 ? "sm" : w < 1024 ? "md" : w < 1440 ? "lg" : "xl",
     lang: navigator.language,
   };
+  let ref: URL | null = null;
+  try {
+    ref = document.referrer ? new URL(document.referrer) : null;
+  } catch {}
   if (nav === "load") {
-    try {
-      const r = document.referrer ? new URL(document.referrer) : null;
-      if (r && r.host !== location.host) props.ref = r.hostname;
-    } catch {}
+    if (ref && ref.host !== location.host) props.ref = ref.hostname;
     const q = new URLSearchParams(location.search);
     for (const k of ["utm_source", "utm_medium", "utm_campaign"]) {
       const v = q.get(k);
@@ -115,6 +123,10 @@ function beginPage(nav: "load" | "soft") {
     }
   }
   track("pageview", props);
+  if (document.querySelector('[data-page="404"]')) {
+    track("not_found", ref ? { ref: ref.host === location.host ? ref.pathname : ref.hostname } : {});
+  }
+  ext?.page();
 }
 
 function init() {
@@ -145,6 +157,12 @@ function init() {
   });
   beginPage("load");
   flush();
+  import("./extras")
+    .then((m) => {
+      ext = m;
+      m.init();
+    })
+    .catch(() => {});
 }
 
 /** Called once, on mount. Waits for the browser to be idle. */

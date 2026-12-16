@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 
 import { PostCard } from "@/components/blog/PostList";
+import { track } from "@/lib/analytics/client";
 import { pickFeatured, type PostMeta } from "@/lib/blog-meta";
 
 const PAGE_SIZE = 9;
@@ -39,6 +40,7 @@ export default function BlogBrowser({ posts }: { posts: PostMeta[] }) {
   const [ready, setReady] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const searched = useRef("");
 
   // Restore state from the URL once, after hydration. It can't be read during
   // render: the page is static, so the server HTML is always the unfiltered list,
@@ -49,6 +51,7 @@ export default function BlogBrowser({ posts }: { posts: PostMeta[] }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from an external system (the URL)
     setInput(q);
     setQuery(q);
+    searched.current = q.trim(); // a shared ?q= link is not a search typed here
     setTag(sp.get("tag"));
     setPage(Math.max(1, Number(sp.get("page")) || 1));
     setReady(true);
@@ -114,7 +117,20 @@ export default function BlogBrowser({ posts }: { posts: PostMeta[] }) {
   const shown = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const showFeatured = !filtering && current === 1 && featured;
 
+  // Analytics: a search counts once the query has rested for 800 ms.
+  const resultCount = results.length;
+  useEffect(() => {
+    const q = query.trim();
+    if (!ready || !q || q === searched.current) return;
+    const id = window.setTimeout(() => {
+      searched.current = q;
+      track("search", { q, results: resultCount, ...(tag && { tag }) });
+    }, 800);
+    return () => window.clearTimeout(id);
+  }, [query, tag, resultCount, ready]);
+
   const goTo = (n: number) => {
+    track("page_change", { page: n });
     setPage(n);
     topRef.current?.scrollIntoView({ block: "start" });
   };
@@ -195,6 +211,7 @@ export default function BlogBrowser({ posts }: { posts: PostMeta[] }) {
                 type="button"
                 aria-pressed={tag === t}
                 onClick={() => {
+                  track("tag_filter", { tag: t, on: tag !== t });
                   setTag(tag === t ? null : t);
                   setPage(1);
                 }}
@@ -221,7 +238,10 @@ export default function BlogBrowser({ posts }: { posts: PostMeta[] }) {
       )}
 
       {shown.length > 0 && (
-        <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul
+          {...(filtering && { "data-track": "search_select", "data-track-q": query.trim() || undefined })}
+          className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-3"
+        >
           {shown.map((p) => (
             <li key={p.slug}>
               <PostCard post={p} />

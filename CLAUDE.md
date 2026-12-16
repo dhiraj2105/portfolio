@@ -38,7 +38,8 @@ app/
   sitemap.ts robots.ts manifest.ts opengraph-image.tsx not-found.tsx
 lib/
   analytics/events.ts   # event catalog + sanitize(); shared by tracker and collector (no Node APIs)
-  analytics/client.ts   # the browser tracker (≤ 2 KB gzipped budget; currently ~1 KB)
+  analytics/client.ts   # the browser tracker's first-load half (≤ 2 KB gzipped budget; currently ~1.3 KB)
+  analytics/extras.ts   # lazy half, loaded after the tracker starts: clicks, sections, read depth, code copy, Web Vitals
   server/               # server-only (import "server-only"): db.ts (env/db selection), analytics/ (ua, referrer, visitor hash, ingest), auth/
   site.ts               # SINGLE source for name, domain, email, links, résumé path
   seo.ts                # createMetadata() for any page (blog posts: type "article")
@@ -122,6 +123,11 @@ scripts/db-setup.mjs    # creates collections/indexes: node --env-file=.env scri
   - SEO is built in for every post: canonical URL, OG/Twitter tags, a per-post social card (`app/(site)/blog/[slug]/opengraph-image/route.tsx`, served at `/blog/<slug>/opengraph-image`; the post's `og:image` is set explicitly in `generateMetadata`), BlogPosting and BreadcrumbList JSON-LD, sitemap, RSS and "Related posts" (shared tags). When writing or editing a post, follow the SEO checklist in `content/blog/_template.md`: title 40-60 characters, description 120-160, several links to primary sources, at least one internal link, and alt text on images.
   - `project_plan/` (gitignored, local only) holds the plans: `roadmap.md` (SEO and content) and `analytics_roadmap.md` (first-party analytics, the `/admin` dashboard and its email/password sign-in). Read `analytics_roadmap.md` before building any analytics or admin feature: its performance budget (public pages stay static) and auth rules are binding. The admin account is created only by the gitignored local script `scripts/local/set-admin.mjs`: never add sign-up or account creation to the app, and never add that script to `package.json`.
   - External articles (Medium) are a separate list (`externalWriting` in `lib/data.ts`), are never mixed with own posts, and are not in RSS.
+- **Analytics events:**
+  - Clicks need no code: put `data-track="name"` on a link, or on a container (every link inside counts, with its position). `data-track-*` attributes become props (`data-track-slug` → `slug`). Résumé PDFs, `mailto:`, RSS and external links are detected automatically. Click names the dashboard knows are listed in `CLICK_EVENTS` in `lib/analytics/events.ts`; a new name or prop must be added to the validator there, or the collector drops it.
+  - Other events: `track(name, props)` from `lib/analytics/client.ts` (it only queues, so it's free). New event names go in `EventName` and `PROPS` in `events.ts`.
+  - Blog posts need `data-read-min` on `.prose-post` (read completion) and the 404 page needs `data-page="404"`.
+  - Never send what people type, except the blog search query (redacted if it looks like an email or phone number).
 - **Cursor:** uses event delegation. Anything matching `a, button, .interactive, [data-cursor]` enlarges the ring, and `data-cursor="Label"` shows a labelled pill.
 - **Route groups:** public pages live in `app/(site)/`, so `/admin` can have its own layout without the public chrome or tracking. Don't use metadata *file* conventions (`opengraph-image.tsx` and the like) inside a route group: Next appends a hash to their URLs (`/opengraph-image-fx5gi7`). Use a route handler at a stable path, and set the metadata explicitly (as the post card does). Root-level metadata files in `app/` are fine.
 - **Env:** exactly two files.

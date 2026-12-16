@@ -79,7 +79,7 @@ export default function Navbar() {
         </Link>
 
         <nav aria-label="Primary" className="flex items-center gap-1">
-          <ul className="hidden items-center gap-0.5 md:flex">
+          <ul data-track="nav" className="hidden items-center gap-0.5 md:flex">
             {links.map((l) => {
               const on = activeId === l.id;
               return (

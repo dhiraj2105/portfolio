@@ -159,6 +159,7 @@ export default async function PostPage({ params }: Props) {
         style={{ "--i": 2 } as React.CSSProperties}
       >
         <div
+          data-read-min={post.readingMinutes}
           className="prose-post max-w-[70ch]"
           dangerouslySetInnerHTML={{ __html: post.html }}
         />
@@ -167,7 +168,7 @@ export default async function PostPage({ params }: Props) {
           <nav aria-label="On this page" className="hidden xl:block">
             <div className="sticky top-28">
               <p className="text-sm text-muted">On this page</p>
-              <ul className="mt-4 space-y-2.5 border-l border-line text-sm">
+              <ul data-track="toc_click" className="mt-4 space-y-2.5 border-l border-line text-sm">
                 {post.headings.map((h) => (
                   <li key={h.id} className={h.depth === 3 ? "pl-7" : "pl-4"}>
                     <a
@@ -189,7 +190,7 @@ export default async function PostPage({ params }: Props) {
           <h2 id="related-title" className="text-sm text-muted">
             Related posts
           </h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
+          <ul data-track="related_click" className="mt-3 divide-y divide-line border-y border-line">
             {related.map((p) => (
               <li key={p.slug}>
                 <PostRow post={p} />

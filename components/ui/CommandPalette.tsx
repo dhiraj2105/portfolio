@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { track } from "@/lib/analytics/client";
 import { site } from "@/lib/site";
 
 export const PALETTE_EVENT = "palette:open";
@@ -86,8 +87,12 @@ export default function CommandPalette() {
     );
   }, [items, query]);
 
-  const show = useCallback(() => {
+  const openedAt = useRef(0);
+
+  const show = useCallback((via: "keys" | "button") => {
     restoreFocus.current = document.activeElement as HTMLElement | null;
+    openedAt.current = performance.now();
+    track("palette_open", { via });
     setQuery("");
     setActive(0);
     setOpen(true);
@@ -101,10 +106,16 @@ export default function CommandPalette() {
   const run = useCallback(
     async (item: Item | undefined) => {
       if (!item) return;
+      track("palette_select", {
+        command: item.id,
+        q: query.trim() || undefined,
+        position: results.indexOf(item) + 1,
+        open_ms: Math.round(performance.now() - openedAt.current),
+      });
       close();
       await item.run();
     },
-    [close],
+    [close, query, results],
   );
 
   useEffect(() => {
@@ -112,14 +123,15 @@ export default function CommandPalette() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (open) close();
-        else show();
+        else show("keys");
       }
     };
+    const onButton = () => show("button");
     window.addEventListener("keydown", onKey);
-    window.addEventListener(PALETTE_EVENT, show);
+    window.addEventListener(PALETTE_EVENT, onButton);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener(PALETTE_EVENT, show);
+      window.removeEventListener(PALETTE_EVENT, onButton);
     };
   }, [open, show, close]);
 

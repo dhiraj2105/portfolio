@@ -46,7 +46,7 @@ export default function Contact() {
           <CopyEmail email={site.email} />
         </div>
 
-        <ul className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-track="contact" className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {elsewhere.map((l) => (
             <li key={l.label} className="bg-canvas">
               <a

@@ -17,19 +17,19 @@ function ProjectLinks({ project }: { project: Project }) {
   const cls =
     "group inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-sm text-fg transition-colors hover:border-accent/60 hover:text-accent";
   return (
-    <div className="flex flex-wrap gap-2">
+    <div data-track="project_open" data-track-slug={project.slug} data-track-source="card" className="flex flex-wrap gap-2">
       {live && (
-        <a href={live} target="_blank" rel="noopener noreferrer" data-magnetic="0.25" className={cls}>
+        <a href={live} data-track-kind="live" target="_blank" rel="noopener noreferrer" data-magnetic="0.25" className={cls}>
           Visit site <ArrowUpRight size={15} className="transition-transform duration-500 ease-bounce group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
         </a>
       )}
       {pkg && (
-        <a href={pkg} target="_blank" rel="noopener noreferrer" data-magnetic="0.25" className={cls}>
+        <a href={pkg} data-track-kind="npm" target="_blank" rel="noopener noreferrer" data-magnetic="0.25" className={cls}>
           <Package size={15} aria-hidden /> npm package
         </a>
       )}
       {code && (
-        <a href={code} target="_blank" rel="noopener noreferrer" data-magnetic="0.25" className={cls}>
+        <a href={code} data-track-kind="code" target="_blank" rel="noopener noreferrer" data-magnetic="0.25" className={cls}>
           <Code2 size={15} aria-hidden /> Source
         </a>
       )}
@@ -43,6 +43,10 @@ function VisualFrame({ project, className = "" }: { project: Project; className?
   return (
     <a
       href={href}
+      data-track="project_open"
+      data-track-slug={project.slug}
+      data-track-source="card"
+      data-track-kind="preview"
       target="_blank"
       rel="noopener noreferrer"
       data-cursor="Open"

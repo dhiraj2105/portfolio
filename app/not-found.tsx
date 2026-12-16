@@ -10,7 +10,7 @@ export const metadata = createMetadata({ title: "Page not found", noIndex: true 
 export default function NotFound() {
   return (
     <SiteChrome>
-    <section className="container-page flex min-h-[80svh] flex-col justify-center pt-24">
+    <section data-page="404" className="container-page flex min-h-[80svh] flex-col justify-center pt-24">
       <p className="num text-accent">404</p>
       <h1 className="type-h2 mt-4 max-w-[14ch]">This route returned nothing.</h1>
       <p className="mt-5 max-w-md text-muted">

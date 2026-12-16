@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 
 import { useMediaQuery } from "@/lib/hooks/useInView";
+import { track } from "@/lib/analytics/client";
 import { edges, nodes, type JourneyKind, type NodeId, type SysNode } from "./system";
 
 // WebGL is not needed for first paint; load it after hydration.
@@ -30,6 +31,9 @@ function Inspector({ node, id, className = "" }: { node: SysNode; id: string; cl
       {node.link && (
         <a
           href={node.link.href}
+          {...(node.link.href.startsWith("#project-")
+            ? { "data-track": "project_open", "data-track-slug": node.link.href.slice(9), "data-track-source": "map" }
+            : { "data-track": "map_link" })}
           data-magnetic="0.25"
           className="group mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm text-fg transition-colors hover:border-accent/60"
         >
@@ -100,6 +104,19 @@ export default function SystemMap() {
   }, []);
 
   const current = hovered ?? pinned;
+
+  // Analytics: a component someone looked at for 600 ms (once each per visit;
+  // the default pinned node only counts when hovered).
+  const inspected = useRef(new Set<NodeId>());
+  const looked = hovered ?? (pinned !== "redis" ? pinned : null);
+  useEffect(() => {
+    if (!looked || inspected.current.has(looked)) return;
+    const id = setTimeout(() => {
+      inspected.current.add(looked);
+      track("map_inspect", { node: looked });
+    }, 600);
+    return () => clearTimeout(id);
+  }, [looked]);
   const isLinked = (from: NodeId, to: NodeId) => from === current || to === current;
 
   return (
