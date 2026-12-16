@@ -27,6 +27,12 @@ export default async function AdminHome() {
         </div>
       </dl>
 
+      <p className="mt-4 text-sm text-muted">
+        {o.rollup.lastDay ? `Daily summaries up to ${o.rollup.lastDay}` : "No finished days to summarise yet"}
+        {o.rollup.done > 0 && `; ${o.rollup.done} day${o.rollup.done === 1 ? "" : "s"} summarised just now`}
+        {o.rollup.remaining > 0 && `; ${o.rollup.remaining} more on the next reload`}.
+      </p>
+
       <section aria-labelledby="sessions-title" className="mt-14">
         <h2 id="sessions-title" className="font-medium">
           Signed-in browsers
