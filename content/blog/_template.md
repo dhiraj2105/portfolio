@@ -36,7 +36,7 @@ SEO checklist (every post)
 - Images: put them in public/blog/<slug>/, always with alt text describing the image.
 - Changed something important later? Add `updated: YYYY-MM-DD`.
 - After publishing: share the link where the topic's readers are (the project's README,
-  GitHub, LinkedIn, dev.to with a canonical URL pointing here). See roadmap.md.
+  GitHub, LinkedIn, dev.to with a canonical URL pointing here). See project_plan/roadmap.md.
 
 Generated for you: canonical URL, Open Graph and Twitter tags, a social card image
 (/blog/<slug>/opengraph-image), BlogPosting and BreadcrumbList JSON-LD, the sitemap entry,
