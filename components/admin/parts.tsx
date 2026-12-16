@@ -54,6 +54,9 @@ export const CHANNEL_LABELS: Record<string, string> = {
   direct: "Direct",
 };
 
+/** Labels for the six engaged-time buckets (rollup ENGAGED_BUCKETS: 10, 30, 60, 180, 600 s). */
+export const TIME_BUCKETS = ["< 10s", "10–30s", "30–60s", "1–3m", "3–10m", "10m +"];
+
 // ---------- layout ----------
 
 export function Card({

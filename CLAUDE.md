@@ -35,14 +35,14 @@ app/
   (site)/blog/rss.xml/route.ts # RSS feed (force-static)
   not-found.tsx         # renders inside the bare root layout, so it wraps itself in SiteChrome
   api/e/route.ts        # analytics collector: always 204, validates, writes in after()
-  admin/                # private dashboard (dynamic): login/ (form + Server Action), (dash)/ (Overview, pages, sources, audience, live, settings), actions.ts
+  admin/                # private dashboard (dynamic): login/ (form + Server Action), (dash)/ (Overview, pages, blog + blog/[slug], sources, audience, events, searches, performance, live, settings), export/ (CSV/JSON route), actions.ts
   sitemap.ts robots.ts manifest.ts opengraph-image.tsx not-found.tsx
 lib/
   analytics/events.ts   # event catalog + sanitize(); shared by tracker and collector (no Node APIs)
   admin/range.ts        # dashboard date ranges and URL filters (pure; server and client)
   analytics/client.ts   # the browser tracker's first-load half (≤ 2 KB gzipped budget; currently ~1.3 KB)
   analytics/extras.ts   # lazy half, loaded after the tracker starts: clicks, sections, read depth, code copy, Web Vitals
-  server/               # server-only (import "server-only"): db.ts (env/db selection), analytics/ (ua, referrer, visitor hash, ingest), auth/ (password, session, dal, rate-limit, request), admin/ (report.ts: ranges from rollups or, with filters, raw events; sessions.ts; each function checks the session)
+  server/               # server-only (import "server-only"): db.ts (env/db selection), analytics/ (ua, referrer, visitor hash, ingest), auth/ (password, session, dal, rate-limit, request), admin/ (report.ts: ranges from rollups or, with filters, raw events, as per-day parts; detail.ts: blog, post, events, searches, performance, settings; sessions.ts; each function checks the session)
   site.ts               # SINGLE source for name, domain, email, links, résumé path
   seo.ts                # createMetadata() for any page (blog posts: type "article")
   blog.ts               # reads content/blog/*.md (front matter + marked); getAllPosts/getPost. Server-only (fs)
@@ -133,7 +133,7 @@ proxy.ts                # optimistic /admin cookie check only (matcher /admin); 
   - Blog posts need `data-read-min` on `.prose-post` (read completion) and the 404 page needs `data-page="404"`.
   - Never send what people type, except the blog search query (redacted if it looks like an email or phone number).
 - **Cursor:** uses event delegation. Anything matching `a, button, .interactive, [data-cursor]` enlarges the ring, and `data-cursor="Label"` shows a labelled pill.
-- **Admin auth:** every admin page, Server Action, route handler and data function calls `verifySession()` from `lib/server/auth/dal.ts` itself (a layout or `proxy.ts` check is not enough). The app only reads `admins`; the account and password are set only by the gitignored `scripts/local/set-admin.mjs`. Admin data functions return only what the page shows (never token hashes or password hashes). Never edit or run `set-admin.mjs` for testing: it holds the owner's own email, and there is only one admin, so any run changes the real account. Test sign-in only with the owner's go-ahead.
+- **Admin auth:** every admin page, Server Action, route handler and data function calls `verifySession()` from `lib/server/auth/dal.ts` itself (a layout or `proxy.ts` check is not enough). The app never creates or replaces an admin: the account is set only by the gitignored `scripts/local/set-admin.mjs`. The one write to `admins` is the Settings change-password action, which needs a session and the current password (rate-limited) and signs out the other browsers. Admin data functions return only what the page shows (never token hashes or password hashes). Never edit or run `set-admin.mjs` for testing: it holds the owner's own email, and there is only one admin, so any run changes the real account. Test sign-in only with the owner's go-ahead.
 - **Route groups:** public pages live in `app/(site)/`, so `/admin` can have its own layout without the public chrome or tracking. Don't use metadata *file* conventions (`opengraph-image.tsx` and the like) inside a route group: Next appends a hash to their URLs (`/opengraph-image-fx5gi7`). Use a route handler at a stable path, and set the metadata explicitly (as the post card does). Root-level metadata files in `app/` are fine.
 - **Env:** exactly two files.
   - `.env` is gitignored. It holds `MONGODB_URI` (production, database `portfolio`) and `MONGODB_URI_DEV` (development, database `portfolio_dev`). Never read the values out or print them.

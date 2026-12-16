@@ -29,10 +29,15 @@ import type { AnyBulkWriteOperation, Db, Document } from "mongodb";
 //   and referrer of its entry, and "page" = it viewed that path).
 //
 // Version 2 added regions, languages, campaigns, engaged_hist and hours to
-// daily_site, and bounces and channels to daily_pages. catchUp() rebuilds
-// days made by an older version while their raw events still exist.
+// daily_site, and bounces and channels to daily_pages. Version 3 added
+// per-post breakdowns (engaged_hist, toc_by, copies_by, outbound_by,
+// related_by), at_hist and the "_path" / "_path_ref" keys to daily_events,
+// and the raw values to daily_vitals (so p75 over a range is exact).
+// catchUp() rebuilds days made by an older version while their raw events
+// still exist.
 
-export const ROLLUP_VERSION = 2;
+export const ROLLUP_VERSION = 3;
+const MAX_VITAL_VALUES = 2000;
 const VISIT_GAP_MS = 30 * 60_000;
 const BOUNCE_S = 10;
 const SPILL_MS = 6 * 60 * 60_000;
@@ -76,6 +81,12 @@ function quantile(values: number[], q: number) {
   return s[Math.min(s.length - 1, Math.max(0, Math.ceil(q * s.length) - 1))]; // nearest rank
 }
 const median = (v: number[]) => quantile(v, 0.5);
+
+/** At most `max` values, evenly spread over a sorted list, so percentiles survive. */
+function evenSample(sorted: number[], max: number) {
+  if (sorted.length <= max) return sorted;
+  return Array.from({ length: max }, (_, i) => sorted[Math.floor((i * sorted.length) / max)]);
+}
 
 class Counter {
   private m = new Map<string, number>();
@@ -213,11 +224,12 @@ export function computeDay(day: string, events: Raw[], filter?: Filter) {
     if (utm) campaigns.add([utm.source ?? "-", utm.medium ?? "-", utm.campaign ?? "-"].join(" / "));
     visitOfEntry.set(x.pvs[0].pv, x);
   }
+  const bucket = (s: number) => ENGAGED_BUCKETS.filter((b) => s >= b).length;
   const hist = [0, 0, 0, 0, 0, 0];
   const hoursPv = Array<number>(24).fill(0);
   const hoursV = Array.from({ length: 24 }, () => new Set<string>());
   for (const p of pvList) {
-    if (p.engagedSeen) hist[ENGAGED_BUCKETS.filter((b) => p.engaged >= b).length]++;
+    if (p.engagedSeen) hist[bucket(p.engaged)]++;
     const h = istHour(p.ts);
     hoursPv[h]++;
     hoursV[h].add(p.v);
@@ -280,6 +292,12 @@ export function computeDay(day: string, events: Raw[], filter?: Filter) {
 
   // --- posts ---
   const ownByPath = group(own, (e) => e.m.path);
+  const pvsByPath = group(pvList, (p) => p.m.path);
+  const countBy = (list: Raw[], key: (e: Raw) => string | undefined) => {
+    const c = new Counter();
+    for (const e of list) c.add(key(e));
+    return c.top();
+  };
   const posts = pages
     .filter((p) => p.route === "/blog/[slug]")
     .map((p) => {
@@ -308,23 +326,50 @@ export function computeDay(day: string, events: Raw[], filter?: Filter) {
         copies: ev.filter((e) => e.m.n === "code_copy").length,
         outbound: ev.filter((e) => e.m.n === "outbound").length,
         related: ev.filter((e) => e.m.n === "related_click").length,
+        engaged_hist: (pvsByPath.get(p.path) ?? []).reduce((h, x) => {
+          if (x.engagedSeen) h[bucket(x.engaged)]++;
+          return h;
+        }, [0, 0, 0, 0, 0, 0]),
+        toc_by: countBy(
+          ev.filter((e) => e.m.n === "toc_click"),
+          (e) => String(e.props?.target ?? "").split("#")[1],
+        ),
+        copies_by: countBy(
+          ev.filter((e) => e.m.n === "code_copy"),
+          (e) => `${e.props?.block}${e.props?.lang ? ` (${e.props.lang})` : ""}`,
+        ),
+        outbound_by: countBy(
+          ev.filter((e) => e.m.n === "outbound"),
+          (e) => (e.props?.domain ? `${e.props.domain}${e.props.path && e.props.path !== "/" ? e.props.path : ""}` : undefined),
+        ),
+        related_by: countBy(
+          ev.filter((e) => e.m.n === "related_click"),
+          (e) => String(e.props?.target ?? "").replace(/^\/blog\//, "") || undefined,
+        ),
       };
     });
 
   // --- events (everything except page views, engagement and vitals) ---
   const eventDocs = [...group(own.filter((e) => e.m.n !== "vitals"), (e) => e.m.n)].map(([n, list]) => {
     const perKey = new Map<string, Counter>();
+    const at_hist = [0, 0, 0, 0, 0, 0];
+    const add = (key: string, val: string) => {
+      if (!perKey.has(key)) perKey.set(key, new Counter());
+      perKey.get(key)!.add(val);
+    };
     for (const e of list) {
+      at_hist[bucket(e.at_s)]++;
+      add("_path", e.m.path);
+      if (n === "not_found") add("_path_ref", `${e.m.path}\u0000${e.props?.ref ?? ""}`);
       for (const [key, val] of Object.entries(e.props ?? {})) {
         if (typeof val === "number" && !COUNTED_NUMBERS.has(key)) continue;
-        if (!perKey.has(key)) perKey.set(key, new Counter());
-        perKey.get(key)!.add(String(val));
+        add(key, String(val));
       }
     }
     const top_props = [...perKey]
       .sort((a, b) => (a[0] < b[0] ? -1 : 1))
       .flatMap(([key, c]) => c.top().map((x) => ({ key, ...x })));
-    return { day, n, count: list.length, visitors: new Set(list.map((e) => e.v)).size, top_props };
+    return { day, n, count: list.length, visitors: new Set(list.map((e) => e.v)).size, top_props, at_hist };
   });
 
   // --- searches ---
@@ -365,6 +410,7 @@ export function computeDay(day: string, events: Raw[], filter?: Filter) {
       metric,
       n: list.length,
       p75: quantile(list.map((e) => Number(e.props?.value) || 0), 0.75),
+      values: evenSample(list.map((e) => Number(e.props?.value) || 0).sort((a, b) => a - b), MAX_VITAL_VALUES),
       good: rating("good"),
       needs_improvement: rating("needs-improvement"),
       poor: rating("poor"),

@@ -1,15 +1,13 @@
 import Link from "next/link";
 
 import LineChart from "@/components/admin/LineChart";
-import { BarList, Card, CHANNEL_LABELS, countryName, duration, Histogram, int, pct, StatTile, Toolbar } from "@/components/admin/parts";
+import { BarList, Card, CHANNEL_LABELS, countryName, duration, Histogram, int, pct, StatTile, TIME_BUCKETS, Toolbar } from "@/components/admin/parts";
 import { withParams, type SearchParams } from "@/lib/admin/range";
 import { getLive } from "@/lib/server/admin/report";
 
 import { loadScreen, trendPoints } from "./_lib/load";
 
 export const metadata = { title: "Overview" };
-
-const HIST_LABELS = ["< 10s", "10–30s", "30–60s", "1–3m", "3–10m", "10m +"];
 
 export default async function Overview({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [{ sp, range, filters, current: c, previous: p, filterHref }, live] = await Promise.all([
@@ -108,7 +106,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Card title="Engaged time per page view">
           <Histogram
             unit="engaged time per page view"
-            bins={c.hist.map((value, i) => ({ label: HIST_LABELS[i], value }))}
+            bins={c.hist.map((value, i) => ({ label: TIME_BUCKETS[i], value }))}
             empty="Engaged time is reported when a reader leaves or hides a page."
           />
         </Card>

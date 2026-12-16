@@ -24,7 +24,10 @@ export type AuthEvent =
   | "login_locked"
   | "lock_started"
   | "logout"
-  | "logout_all";
+  | "logout_all"
+  | "logout_others"
+  | "password_changed"
+  | "password_change_failed";
 
 /** Append to auth_log. Never throws: logging must not break sign-in. */
 export async function authLog(event: AuthEvent, fields: Record<string, unknown> = {}) {

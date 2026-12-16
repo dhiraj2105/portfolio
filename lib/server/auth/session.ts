@@ -75,3 +75,8 @@ export async function endSession(db: Db) {
 export async function endAllSessions(db: Db, adminId: ObjectId) {
   return (await col(db).deleteMany({ adminId })).deletedCount;
 }
+
+/** Signs this admin out everywhere except the given session. Returns how many ended. */
+export async function endOtherSessions(db: Db, adminId: ObjectId, keepSessionId: string) {
+  return (await col(db).deleteMany({ adminId, _id: { $ne: keepSessionId } })).deletedCount;
+}

@@ -28,7 +28,20 @@ import { verifySession } from "@/lib/server/auth/dal";
 
 type Site = DaySummary["site"];
 type Page = DaySummary["pages"][number];
-type Parts = { day: string; site: Site; pages: Page[]; reads: number; sections: KN[] };
+type Post = DaySummary["posts"][number];
+type EventDoc = DaySummary["eventDocs"][number];
+type SearchDoc = DaySummary["searchDocs"][number];
+type VitalDoc = DaySummary["vitalDocs"][number];
+/** Everything summarised for one day (from daily_* or computed from raw events). */
+type Parts = {
+  day: string;
+  site: Site;
+  pages: Page[];
+  posts: Post[];
+  events: EventDoc[];
+  searches: SearchDoc[];
+  vitals: VitalDoc[];
+};
 
 const LISTS = [
   "countries",
@@ -50,15 +63,14 @@ const ensureRollups = cache(async () => {
   return catchUp(db);
 });
 
-const sectionsOf = (s: DaySummary) =>
-  s.eventDocs.find((e) => e.n === "section_view")?.top_props.filter((p) => p.key === "section").map(({ k, n }) => ({ k, n })) ?? [];
-
 const partsOf = (s: DaySummary): Parts => ({
   day: s.day,
   site: s.site,
   pages: s.pages,
-  reads: s.posts.reduce((a, p) => a + p.reads, 0),
-  sections: sectionsOf(s),
+  posts: s.posts,
+  events: s.eventDocs,
+  searches: s.searchDocs,
+  vitals: s.vitalDocs,
 });
 
 async function unfilteredParts(db: Db, from: string, to: string): Promise<Parts[]> {
@@ -67,30 +79,30 @@ async function unfilteredParts(db: Db, from: string, to: string): Promise<Parts[
   const out: Parts[] = [];
   if (from <= lastDone) {
     const q = { day: { $gte: from, $lte: lastDone } };
-    const [sites, pages, posts, sections] = await Promise.all([
-      db.collection<Site>("daily_site").find(q, { projection: { _id: 0 } }).toArray(),
-      db.collection<Page>("daily_pages").find(q, { projection: { _id: 0 } }).toArray(),
-      db.collection<{ day: string; reads: number }>("daily_posts").find(q, { projection: { _id: 0, day: 1, reads: 1 } }).toArray(),
-      db
-        .collection<{ day: string; top_props: { key: string; k: string; n: number }[] }>("daily_events")
-        .find({ ...q, n: "section_view" }, { projection: { _id: 0, day: 1, top_props: 1 } })
-        .toArray(),
+    const all = <T>(name: string) => db.collection(name).find(q, { projection: { _id: 0 } }).toArray() as Promise<T[]>;
+    const [sites, pages, posts, events, searches, vitals] = await Promise.all([
+      all<Site>("daily_site"),
+      all<Page>("daily_pages"),
+      all<Post>("daily_posts"),
+      all<EventDoc>("daily_events"),
+      all<SearchDoc>("daily_search"),
+      all<VitalDoc>("daily_vitals"),
     ]);
     const byDay = <T extends { day: string }>(list: T[]) => {
       const m = new Map<string, T[]>();
       for (const x of list) (m.get(x.day) ?? m.set(x.day, []).get(x.day)!).push(x);
       return m;
     };
-    const pagesBy = byDay(pages);
-    const postsBy = byDay(posts);
-    const secBy = byDay(sections);
+    const [pagesBy, postsBy, eventsBy, searchesBy, vitalsBy] = [byDay(pages), byDay(posts), byDay(events), byDay(searches), byDay(vitals)];
     for (const site of sites) {
       out.push({
         day: site.day,
         site,
         pages: pagesBy.get(site.day) ?? [],
-        reads: (postsBy.get(site.day) ?? []).reduce((a, p) => a + p.reads, 0),
-        sections: (secBy.get(site.day)?.[0]?.top_props ?? []).filter((p) => p.key === "section").map(({ k, n }) => ({ k, n })),
+        posts: postsBy.get(site.day) ?? [],
+        events: eventsBy.get(site.day) ?? [],
+        searches: searchesBy.get(site.day) ?? [],
+        vitals: vitalsBy.get(site.day) ?? [],
       });
     }
   }
@@ -168,7 +180,7 @@ function merge(days: string[], parts: Parts[]) {
     bounces: sum(sites.map((s) => s.bounces)),
     engaged_s: sum(sites.map((s) => s.engaged_s)),
     engaged_n: sum(sites.map((s) => s.engaged_n)),
-    reads: sum(parts.map((p) => p.reads)),
+    reads: sum(parts.flatMap((p) => p.posts.map((x) => x.reads))),
   };
   const lists = Object.fromEntries(
     LISTS.map((k) => [k, mergeKN(sites.map((s) => (s as Partial<Record<ListKey, KN[]>>)[k] ?? []), 100)]),
@@ -200,10 +212,21 @@ function merge(days: string[], parts: Parts[]) {
   const pages: PageRow[] = [...pageMap.values()]
     .map(({ _ref, _ch, ...r }) => ({ ...r, referrers: mergeKN(_ref, 10), channels: mergeKN(_ch, 10) }))
     .sort((a, b) => b.pageviews - a.pageviews || (a.path < b.path ? -1 : 1));
-  return { series, totals, lists, hist, hours, pages, sections: mergeKN(parts.map((p) => p.sections)) };
+  const sections = mergeKN(
+    parts.map(
+      (p) =>
+        p.events
+          .find((e) => e.n === "section_view")
+          ?.top_props.filter((x) => x.key === "section")
+          .map(({ k, n }) => ({ k, n })) ?? [],
+    ),
+  );
+  return { series, totals, lists, hist, hours, pages, sections };
 }
 
 export type Report = ReturnType<typeof merge> & {
+  parts: Parts[];
+  days: string[];
   range: { from: string; to: string };
   clamped: boolean;
   catchUp: { done: number; remaining: number };
@@ -228,6 +251,8 @@ const loadReport = cache(async (from: string, to: string, filtersKey: string): P
   const parts = hasFilters(filters) ? await filteredParts(db, from, to, filters) : await unfilteredParts(db, from, to);
   return {
     ...merge(days, parts),
+    parts,
+    days,
     range: { from, to },
     clamped,
     catchUp: { done: rollup.done.length, remaining: rollup.remaining },

@@ -1,11 +1,13 @@
 import "server-only";
 
 import type { Db, ObjectId } from "mongodb";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { getDb } from "@/lib/server/db";
 
+import { ADMIN_SESSION_COOKIE } from "./cookie";
 import { readSession } from "./session";
 
 // Data Access Layer (analytics_roadmap.md 9.3). Every admin page, Server
@@ -17,6 +19,9 @@ export type Admin = { adminId: ObjectId; email: string; sessionId: string; db: D
 
 /** The signed-in admin, or null. Doesn't redirect (for the login page). */
 export const currentAdmin = cache(async (): Promise<Admin | null> => {
+  // The cookie first: no cookie means no database round trip, and it marks
+  // the page dynamic before anything else runs (so builds never connect).
+  if (!(await cookies()).get(ADMIN_SESSION_COOKIE)) return null;
   const db = await getDb();
   if (!db) return null;
   const s = await readSession(db);
