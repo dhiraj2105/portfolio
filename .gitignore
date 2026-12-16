@@ -3,3 +3,4 @@ node_modules
 # TypeScript incremental build cache
 *.tsbuildinfo
 commit_guide.md
+roadmap.md
