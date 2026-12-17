@@ -58,9 +58,18 @@ const LISTS = [
 type ListKey = (typeof LISTS)[number];
 
 /** Run the lazy rollup once per request. */
+// Once a server instance has found the summaries up to date, it skips the
+// check for a few minutes (until the IST day changes): saves 2 round trips.
+let upToDate: { day: string; at: number } | null = null;
+const SKIP_MS = 5 * 60_000;
+
 const ensureRollups = cache(async () => {
   const { db } = await verifySession();
-  return catchUp(db);
+  const today = istToday();
+  if (upToDate && upToDate.day === today && Date.now() - upToDate.at < SKIP_MS) return { done: [], remaining: 0 };
+  const r = await catchUp(db);
+  upToDate = r.remaining === 0 ? { day: today, at: Date.now() } : null;
+  return r;
 });
 
 const partsOf = (s: DaySummary): Parts => ({
@@ -77,6 +86,8 @@ async function unfilteredParts(db: Db, from: string, to: string): Promise<Parts[
   const today = istToday();
   const lastDone = to < today ? to : addDays(today, -1);
   const out: Parts[] = [];
+  // Today's live summary runs alongside the finished days, not after them.
+  const live = to >= today && from <= today ? summarizeDay(db, today) : null;
   if (from <= lastDone) {
     const q = { day: { $gte: from, $lte: lastDone } };
     const all = <T>(name: string) => db.collection(name).find(q, { projection: { _id: 0 } }).toArray() as Promise<T[]>;
@@ -106,7 +117,7 @@ async function unfilteredParts(db: Db, from: string, to: string): Promise<Parts[
       });
     }
   }
-  if (to >= today && from <= today) out.push(partsOf(await summarizeDay(db, today)));
+  if (live) out.push(partsOf(await live));
   return out;
 }
 

@@ -486,6 +486,17 @@
   }
 }
 
+/* Admin: the top progress bar while a dashboard link loads (NavProgress).
+   Fast at first, then crawls; never reaches the end on its own. */
+@keyframes navprogress {
+  from {
+    scale: 0.04 1;
+  }
+  to {
+    scale: 0.9 1;
+  }
+}
+
 /* One-shot pop for a state that just switched on. Uses `scale`, not
    `transform`, so it composes with the magnetic offset. */
 @keyframes pop {

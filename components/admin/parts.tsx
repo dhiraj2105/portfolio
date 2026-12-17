@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import {
   FILTER_KEYS,
+  fmtDay,
   FILTER_LABELS,
   PRESETS,
   withParams,
@@ -340,8 +341,10 @@ export function Toolbar({ sp, range, filters, clamped }: { sp: SearchParams; ran
             </button>
           </form>
         </details>
-        <span className="num ml-auto hidden text-xs text-dim sm:inline">
-          compared with {range.prevFrom} to {range.prevTo}
+        <span className="num ml-auto hidden text-xs text-dim sm:inline" title="The ↑/↓ changes and the grey chart line compare with this period">
+          {range.days.length === 1
+            ? `vs the day before (${fmtDay(range.prevFrom)})`
+            : `vs the previous ${range.days.length} days (${fmtDay(range.prevFrom)} – ${fmtDay(range.prevTo, range.prevFrom.slice(0, 4) !== range.to.slice(0, 4))})`}
         </span>
       </div>
       {(active.length > 0 || clamped) && (

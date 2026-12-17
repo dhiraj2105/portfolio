@@ -472,7 +472,12 @@ export async function rollupDay(db: Db, day: string) {
 export async function catchUp(db: Db, now = new Date()) {
   const today = istDayOf(now);
   const state = db.collection<{ _id: string; day: string; version: number }>("rollup_state");
-  const last = await state.find({}, { sort: { day: -1 }, limit: 1, projection: { day: 1 } }).next();
+  const oldest = addDays(today, -(RAW_TTL_DAYS - 1));
+  // Both lookups at once: one round trip instead of two.
+  const [last, outdated] = await Promise.all([
+    state.find({}, { sort: { day: -1 }, limit: 1, projection: { day: 1 } }).next(),
+    state.find({ version: { $lt: ROLLUP_VERSION }, day: { $gte: oldest } }, { sort: { day: 1 }, projection: { day: 1 } }).toArray(),
+  ]);
   let from: string | undefined = last ? addDays(last.day, 1) : undefined;
   const days: string[] = [];
   if (!from) {
@@ -480,10 +485,6 @@ export async function catchUp(db: Db, now = new Date()) {
     if (first) from = istDayOf(first.ts);
   }
   if (from) for (let d = from; d < today; d = addDays(d, 1)) days.push(d);
-  const oldest = addDays(today, -(RAW_TTL_DAYS - 1));
-  const outdated = await state
-    .find({ version: { $lt: ROLLUP_VERSION }, day: { $gte: oldest } }, { sort: { day: 1 }, projection: { day: 1 } })
-    .toArray();
   days.push(...outdated.map((d) => d.day));
   const batch = days.slice(0, MAX_DAYS_PER_CALL);
   for (const d of batch) await rollupDay(db, d);
