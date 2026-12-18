@@ -186,7 +186,7 @@ export default function CommandPalette() {
               role="dialog"
               aria-modal="true"
               aria-label="Command menu"
-              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
+              className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-20px_var(--c-shadow)]"
               initial={{ y: 12, scale: 0.98 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 8, scale: 0.98 }}

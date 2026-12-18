@@ -94,6 +94,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // The theme script (SiteChrome) sets data-theme before hydration.
+      suppressHydrationWarning
       className={`${sans.variable} ${mono.variable}`}
     >
       <body>{children}</body>

@@ -51,7 +51,7 @@ lib/
 content/blog/            # Markdown posts; _template.md documents front matter (files starting with _ are ignored)
 components/
   hero/                 # system.ts (nodes, edges, journeys), SystemMap (UI), PacketLayer (WebGL)
-  layout/               # SiteChrome (skip link, site JSON-LD, Navbar, Footer, palette, cursor, interactions, grain, Vercel Analytics), Navbar (live "~/route" indicator, active pill, palette trigger), Footer
+  layout/               # SiteChrome (skip link, site JSON-LD, Navbar, Footer, palette, cursor, interactions, grain, Vercel Analytics), Navbar (live "~/route" indicator, active pill, theme toggle, palette trigger), ThemeToggle + theme.ts (light/dark), Footer
   sections/             # one per home-page section; Timeline is the client half of Experience
   blog/PostList.tsx     # PostList (own posts) and ExternalList (Medium etc.)
   ui/                   # CustomCursor, CommandPalette (⌘K / Ctrl+K; also the mobile menu), SectionHeader
@@ -65,7 +65,12 @@ proxy.ts                # optimistic /admin cookie check only (matcher /admin); 
 
 ## Design system (the user's original palette; keep it)
 
-- **Colours** (Tailwind names):
+- **Themes:** dark is the default; light is `<html data-theme="light">`, chosen with the navbar toggle and kept in `localStorage.theme`. `/admin` is always dark.
+  - Every colour is a `--c-*` variable in `globals.css`, defined for both themes. Never hardcode a hex or `rgba()` in a public component: use a token, or `var(--c-…)` in SVG and arbitrary values. Check both themes after a UI change.
+  - Light background is #f7f8f4. Green fills (`bg-accent`) stay #58f29a in both themes, with `text-on-accent` on top. `text-accent` and `border-accent` resolve to `--c-accent-ink`, a darker green in light, for contrast.
+  - `components/layout/theme.ts` holds the pre-paint inline script, the switch and the circular reveal (View Transitions; instant without support or under reduced motion). `ThemeToggle.tsx` is the button; its icon morph is CSS driven by the attribute.
+  - A hydration mismatch makes React rebuild `<html>` and drop `data-theme`. The 404 page passes `notFound` to SiteChrome for this reason.
+- **Colours** (Tailwind names; dark values):
   - `canvas` #050505: page background
   - `surface` #0c0c0c and `raised` #131313: cards and hover states
   - `line` #1c1c1c: hairlines

@@ -11,20 +11,23 @@ import Footer from "@/components/layout/Footer";
 import CustomCursor from "@/components/ui/CustomCursor";
 import Interactions from "@/components/ui/Interactions";
 import CommandPalette from "@/components/ui/CommandPalette";
+import { themeScript } from "@/components/layout/theme";
 import { JsonLd, siteGraph } from "@/components/seo/JsonLd";
 
-export default function SiteChrome({ children }: { children: React.ReactNode }) {
+export default function SiteChrome({ children, notFound }: { children: React.ReactNode; notFound?: boolean }) {
   return (
     <>
+      {/* Before anything paints: apply a saved light theme (no flash). */}
+      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-canvas"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
       >
         Skip to content
       </a>
       <JsonLd data={siteGraph} />
       <Providers>
-        <Navbar />
+        <Navbar notFound={notFound} />
         <main id="main">{children}</main>
         <Footer />
         <CommandPalette />

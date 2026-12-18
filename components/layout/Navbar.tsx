@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import { openPalette } from "@/components/ui/CommandPalette";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { site } from "@/lib/site";
@@ -19,8 +20,15 @@ const links = [
 
 const SECTIONS = ["experience", "work", "stack", "writing", "contact"];
 
-export default function Navbar() {
-  const pathname = usePathname();
+const noSubscribe = () => () => {};
+
+export default function Navbar({ notFound = false }: { notFound?: boolean }) {
+  // The 404 page is prerendered once for every missing URL, so its HTML can't
+  // know the path: hydrate with a fixed one, then show the real one. (A
+  // mismatch makes React rebuild the whole page, which also drops data-theme.)
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const realPath = usePathname();
+  const pathname = notFound && !hydrated ? "/404" : realPath;
   const isHome = pathname === "/";
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
@@ -103,11 +111,13 @@ export default function Navbar() {
             })}
           </ul>
 
+          <ThemeToggle />
+
           <button
             type="button"
             onClick={openPalette}
             data-magnetic="0.25"
-            className="ml-2 hidden items-center gap-2 rounded-full border border-line py-1.5 pl-3 pr-1.5 text-sm text-muted transition-colors hover:border-muted/50 hover:text-fg md:flex"
+            className="ml-1 hidden items-center gap-2 rounded-full border border-line py-1.5 pl-3 pr-1.5 text-sm text-muted transition-colors hover:border-muted/50 hover:text-fg md:flex"
             aria-label="Open command menu"
             aria-keyshortcuts="Control+K Meta+K"
           >

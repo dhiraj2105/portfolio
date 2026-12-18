@@ -21,6 +21,7 @@ export const site = {
     medium: "https://medium.com/@dkskp2005",
   },
   themeColor: "#050505",
+  themeColorLight: "#f7f8f4",
 } as const;
 
 export const absoluteUrl = (path = "/") =>

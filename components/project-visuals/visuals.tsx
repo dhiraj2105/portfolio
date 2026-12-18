@@ -8,7 +8,7 @@ import type { VisualKey } from "@/lib/data";
  * screen.
  */
 
-const frame = "relative h-full w-full overflow-hidden bg-[#0a0a0a] p-5 md:p-7 text-[13px]";
+const frame = "relative h-full w-full overflow-hidden bg-visual p-5 md:p-7 text-[13px]";
 // `layer` floats each panel above the frame when the frame is tilted (Work).
 const panel = "layer rounded-xl border border-line bg-canvas/60";
 
@@ -28,7 +28,7 @@ function MemoryOSVisual() {
       <div className={`${panel} relative flex-1`}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           {near.map((n) => (
-            <line key={n} x1={q[0]} y1={q[1]} x2={pts[n][0]} y2={pts[n][1]} stroke="#58F29A" strokeOpacity="0.55" strokeWidth="0.35" vectorEffect="non-scaling-stroke" />
+            <line key={n} x1={q[0]} y1={q[1]} x2={pts[n][0]} y2={pts[n][1]} stroke="var(--c-accent-ink)" strokeOpacity="0.55" strokeWidth="0.35" vectorEffect="non-scaling-stroke" />
           ))}
         </svg>
         {pts.map(([x, y], i) => (
@@ -61,15 +61,15 @@ function MiniUrlVisual() {
       </div>
       <div className="relative my-4 flex-1">
         <svg viewBox="0 0 520 220" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
-          <path d={path} fill="none" stroke="#1f1f1f" strokeWidth="2" strokeDasharray="4 6" />
+          <path d={path} fill="none" stroke="var(--c-edge)" strokeWidth="2" strokeDasharray="4 6" />
           {[
             [40, 70, "Request"],
             [260, 150, "Redis hit"],
             [480, 70, "Redirect"],
           ].map(([x, y, label]) => (
             <g key={label as string}>
-              <circle cx={x as number} cy={y as number} r="9" fill="#050505" stroke="#58F29A" strokeWidth="2" />
-              <text x={x as number} y={(y as number) + 34} textAnchor="middle" fill="#8a8a8a" fontSize="15" fontFamily="var(--font-geist)">{label}</text>
+              <circle cx={x as number} cy={y as number} r="9" fill="var(--c-canvas)" stroke="var(--c-accent-ink)" strokeWidth="2" />
+              <text x={x as number} y={(y as number) + 34} textAnchor="middle" fill="var(--c-muted)" fontSize="15" fontFamily="var(--font-geist)">{label}</text>
             </g>
           ))}
         </svg>

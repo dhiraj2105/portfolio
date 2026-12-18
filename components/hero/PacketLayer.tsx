@@ -6,7 +6,9 @@ import { journeys, pointAt, type Journey, type JourneyKind, type NodeId } from "
 
 /*
  * WebGL layer for the system map: simulated requests travel the architecture
- * as glowing point sprites with short trails (additive blending on black).
+ * as glowing point sprites with short trails. Additive blending on the dark
+ * theme; normal blending with darker inks on the light one, where added
+ * light would wash out.
  *
  * Performance contract:
  *  - one draw call, <= ~400 points, buffer updated with bufferSubData
@@ -49,6 +51,12 @@ const COLORS: Record<JourneyKind, [number, number, number]> = {
   hit: [0.345, 0.949, 0.604], // #58f29a
   miss: [0.96, 0.96, 0.96],
   async: [0.345, 0.949, 0.604],
+};
+
+const COLORS_LIGHT: typeof COLORS = {
+  hit: [0.06, 0.62, 0.34],
+  miss: [0.07, 0.075, 0.06], // fg
+  async: [0.06, 0.62, 0.34],
 };
 
 type Packet = { j: Journey; d: number; next: number };
@@ -118,7 +126,6 @@ export default function PacketLayer({
     const uDpr = gl.getUniformLocation(prog, "uDpr");
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
 
     let sizeScale = 1;
     const resize = () => {
@@ -157,6 +164,10 @@ export default function PacketLayer({
         spawnIn = 0.22 + Math.random() * 0.3;
       }
 
+      const light = document.documentElement.dataset.theme === "light";
+      gl.blendFunc(gl.ONE, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+      const colors = light ? COLORS_LIGHT : COLORS;
+
       const active = activeRef.current;
       let n = 0;
       for (let i = packets.length - 1; i >= 0; i--) {
@@ -175,7 +186,7 @@ export default function PacketLayer({
         const related = !active || p.j.nodes.has(active);
         const base = related ? 1 : 0.18;
         const kindAlpha = p.j.kind === "async" ? 0.55 : 1;
-        const [r, g, b] = COLORS[p.j.kind];
+        const [r, g, b] = colors[p.j.kind];
         // fade out once arrived
         const tail = Math.max(0, p.d - p.j.length) / (TRAIL * 1.6);
 

@@ -12,7 +12,7 @@ export default function Hero() {
       <div aria-hidden className="grid-fade absolute inset-0 -z-10" />
       <div
         aria-hidden
-        className="absolute -top-40 right-[-10%] -z-10 h-[640px] w-[640px] rounded-full bg-[radial-gradient(closest-side,rgba(88,242,154,0.10),transparent)] blur-2xl"
+        className="absolute -top-40 right-[-10%] -z-10 h-[640px] w-[640px] rounded-full bg-[radial-gradient(closest-side,var(--c-glow),transparent)] blur-2xl"
       />
 
       <div className="container-page grid grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">

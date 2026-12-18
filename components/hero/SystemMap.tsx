@@ -67,8 +67,8 @@ export default function SystemMap() {
   const ping = useCallback((id: NodeId) => {
     dotRefs.current[id]?.animate(
       [
-        { boxShadow: "0 0 0 0 rgba(88,242,154,0.7)", backgroundColor: "#58f29a" },
-        { boxShadow: "0 0 0 6px rgba(88,242,154,0)", backgroundColor: "#4d4d4d" },
+        { boxShadow: "0 0 0 0 rgba(88,242,154,0.7)", backgroundColor: "var(--c-accent)" },
+        { boxShadow: "0 0 0 6px rgba(88,242,154,0)", backgroundColor: "var(--c-dim)" },
       ],
       { duration: 650, easing: "ease-out" },
     );
@@ -123,7 +123,7 @@ export default function SystemMap() {
     <div
       data-tilt="4"
       data-gyro
-      className="sheen relative overflow-hidden rounded-2xl border border-line bg-surface/60 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm">
+      className="sheen relative overflow-hidden rounded-2xl border border-line bg-surface/60 shadow-[0_40px_120px_-40px_var(--c-shadow)] backdrop-blur-sm">
       <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 text-xs text-muted md:px-5">
         <span className="flex items-center gap-2">
           <span className="relative flex h-1.5 w-1.5">
@@ -143,7 +143,7 @@ export default function SystemMap() {
         {/* back plane: faint dot grid */}
         <div
           aria-hidden
-          className="layer scroll-back map-late pointer-events-none absolute -inset-6 bg-[radial-gradient(circle,rgb(255_255_255/0.07)_1px,transparent_1.5px)] bg-[length:18px_18px] [--depth:-12] [mask-image:radial-gradient(ellipse_at_center,#000_40%,transparent_80%)]"
+          className="layer scroll-back map-late pointer-events-none absolute -inset-6 bg-[radial-gradient(circle,var(--c-dots)_1px,transparent_1.5px)] bg-[length:18px_18px] [--depth:-12] [mask-image:radial-gradient(ellipse_at_center,#000_40%,transparent_80%)]"
         />
 
         {/* front plane: simulated counters, top-left quadrant */}
@@ -163,7 +163,7 @@ export default function SystemMap() {
               key={`${e.from}-${e.to}`}
               points={e.pts.map(([x, y]) => (vertical ? `${y},${x}` : `${x},${y}`)).join(" ")}
               fill="none"
-              stroke={isLinked(e.from, e.to) ? "rgba(88,242,154,0.45)" : "#262626"}
+              stroke={isLinked(e.from, e.to) ? "var(--c-edge-on)" : "var(--c-edge)"}
               strokeWidth="1"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"

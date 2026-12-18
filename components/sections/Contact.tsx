@@ -20,7 +20,7 @@ export default function Contact() {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(88,242,154,0.10),transparent)]"
+        className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,var(--c-glow),transparent)]"
       />
       <div className="container-page relative reveal">
         <p className="route" aria-hidden><ScrambleText text="/contact" duration={600} /></p>
@@ -38,7 +38,7 @@ export default function Contact() {
           <a
             href={`mailto:${site.email}`}
             data-magnetic
-            className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[15px] font-medium text-canvas"
+            className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[15px] font-medium text-on-accent"
           >
             <Mail size={16} className="transition-transform duration-500 ease-bounce group-hover:-rotate-12" aria-hidden />
             {site.email}

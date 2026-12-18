@@ -1,27 +1,93 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (the original palette)
- * canvas   #050505  page background
- * surface  #0c0c0c  cards and panels
- * raised   #131313  hover / active surfaces
- * line     #1c1c1c  hairlines and borders
- * fg       #f5f5f5  primary text
- * muted    #8a8a8a  secondary text (≈5.9:1 on canvas)
- * dim      #4d4d4d  tertiary / decorative text
- * accent   #58f29a  signal green: live state, data, focus
- * cool     #b4b4b4  neutral secondary for charts
+ * Design tokens. Dark (the original palette) is the default; light applies
+ * when <html data-theme="light"> (set by components/layout/theme.ts).
+ * The private /admin dashboard never sets it, so it is always dark.
+ *
+ * canvas      page background
+ * surface     cards and panels
+ * raised      hover / active surfaces
+ * line        hairlines and borders
+ * fg          primary text
+ * muted       secondary text
+ * dim         tertiary / decorative text
+ * accent      signal green. Fills are the same #58f29a in both themes;
+ *             accent *text and borders* use accent-ink, a darker green in
+ *             light, because #58f29a on #f7f8f4 is only ~1.3:1.
+ * on-accent   text on an accent fill (dark in both themes)
+ * cool        neutral secondary for charts
  */
+:root {
+  --c-canvas: #050505;
+  --c-surface: #0c0c0c;
+  --c-raised: #131313;
+  --c-line: #1c1c1c;
+  --c-fg: #f5f5f5;
+  --c-muted: #8a8a8a;
+  --c-dim: #4d4d4d;
+  --c-accent: #58f29a;
+  --c-accent-ink: #58f29a;
+  --c-on-accent: #050505;
+  --c-cool: #b4b4b4;
+
+  --c-visual: #0a0a0a; /* project preview background */
+  --c-prose: #c9c9c9;
+  --c-code: #e2e2e2;
+  --c-edge: #262626; /* hero map lines */
+  --c-edge-on: rgb(88 242 154 / 0.45);
+  --c-grid: rgb(255 255 255 / 0.035);
+  --c-dots: rgb(255 255 255 / 0.07);
+  --c-sheen: rgb(255 255 255 / 0.055);
+  --c-glow: rgb(88 242 154 / 0.1);
+  --c-shadow: rgb(0 0 0 / 0.85);
+  --c-ring: rgb(245 245 245 / 0.4);
+  --c-thumb: #262626;
+  --c-thumb-hover: #3a3a3a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-canvas: #f7f8f4;
+  --c-surface: #fdfefb;
+  --c-raised: #eaece4;
+  --c-line: #d9dcd2;
+  --c-fg: #11130f;
+  --c-muted: #585d54;
+  --c-dim: #858a7f;
+  --c-accent-ink: #0a7440;
+  --c-cool: #656a60;
+
+  --c-visual: #f1f3ec;
+  --c-prose: #33372f;
+  --c-code: #23261f;
+  --c-edge: #cdd1c5;
+  --c-edge-on: rgb(10 116 64 / 0.55);
+  --c-grid: rgb(17 19 15 / 0.05);
+  --c-dots: rgb(17 19 15 / 0.14);
+  --c-sheen: rgb(88 242 154 / 0.12);
+  --c-glow: rgb(88 242 154 / 0.22);
+  --c-shadow: rgb(38 46 32 / 0.16);
+  --c-ring: rgb(17 19 15 / 0.45);
+  --c-thumb: #c9cdc1;
+  --c-thumb-hover: #a9aea0;
+}
+
 @theme inline {
-  --color-canvas: #050505;
-  --color-surface: #0c0c0c;
-  --color-raised: #131313;
-  --color-line: #1c1c1c;
-  --color-fg: #f5f5f5;
-  --color-muted: #8a8a8a;
-  --color-dim: #4d4d4d;
-  --color-accent: #58f29a;
-  --color-cool: #b4b4b4;
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-dim: var(--c-dim);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-cool: var(--c-cool);
+  --color-visual: var(--c-visual);
+  /* text-accent and border-accent use the readable green; bg-accent doesn't. */
+  --text-color-accent: var(--c-accent-ink);
+  --border-color-accent: var(--c-accent-ink);
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -55,12 +121,12 @@
   }
 
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-canvas);
+    background: var(--c-accent);
+    color: var(--c-on-accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--c-accent-ink);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -115,7 +181,7 @@
   .route {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    color: var(--color-accent);
+    color: var(--c-accent-ink);
     letter-spacing: 0;
   }
 
@@ -142,8 +208,8 @@
   /* Faint engineering grid, faded out at the edges. */
   .grid-fade {
     background-image:
-      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse 70% 65% at 60% 40%, #000 30%, transparent 75%);
   }
@@ -169,7 +235,7 @@
 .prose-post {
   font-size: 1.125rem;
   line-height: 1.75;
-  color: #c9c9c9;
+  color: var(--c-prose);
 }
 .prose-post > * + * {
   margin-top: 1.25em;
@@ -212,12 +278,12 @@
 .prose-post a:not(.anchor) {
   color: var(--color-fg);
   text-decoration: underline;
-  text-decoration-color: rgb(88 242 154 / 0.5);
+  text-decoration-color: color-mix(in srgb, var(--c-accent-ink) 50%, transparent);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.2s;
 }
 .prose-post a:not(.anchor):hover {
-  text-decoration-color: var(--color-accent);
+  text-decoration-color: var(--c-accent-ink);
 }
 .prose-post strong {
   color: var(--color-fg);
@@ -267,7 +333,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   overflow-x: auto;
-  color: #e2e2e2;
+  color: var(--c-code);
 }
 .prose-post img {
   border-radius: 12px;
@@ -439,7 +505,7 @@
     z-index: 2;
     pointer-events: none;
     border-radius: inherit;
-    background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.055), transparent 45%);
+    background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), var(--c-sheen), transparent 45%);
     opacity: 0;
     transition: opacity 0.6s ease;
   }
@@ -511,13 +577,92 @@
   }
 }
 
+/* ---------- Theme switch (components/layout/theme.ts, ThemeToggle.tsx) ----------
+   The new theme opens as a circle from the toggle (View Transitions). Scoped
+   to [data-theme-reveal], which exists only while that runs. */
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-reveal]::view-transition-new(root) {
+  animation: theme-reveal 0.75s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
+}
+/* Present for one style flush at the swap, so colours don't each fade at
+   their own speed inside the reveal. The toggle's own motion is exempt. */
+html[data-theme-swap] *:not(.theme-icon, .theme-icon *) {
+  transition: none !important;
+}
+
+/* The icon: a sun whose rays fold in while a bite slides over it to make a
+   moon. Driven by the attribute, so it is right before hydration. */
+.theme-icon {
+  overflow: visible;
+  transition: rotate 0.7s var(--ease-bounce);
+}
+.theme-icon .rays {
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.6s var(--ease-bounce),
+    opacity 0.25s ease;
+}
+.theme-icon .disc {
+  transform-origin: 12px 12px;
+  transition: transform 0.6s var(--ease-bounce);
+}
+.theme-icon .bite {
+  transition: transform 0.55s var(--ease-out-expo);
+}
+/* dark: moon */
+.theme-icon {
+  rotate: 0deg;
+}
+.theme-icon .rays {
+  transform: scale(0.2) rotate(-90deg);
+  opacity: 0;
+}
+.theme-icon .disc {
+  transform: scale(1.75);
+}
+/* light: sun */
+[data-theme="light"] .theme-icon {
+  rotate: 90deg;
+}
+[data-theme="light"] .theme-icon .rays {
+  transform: none;
+  opacity: 1;
+}
+[data-theme="light"] .theme-icon .disc {
+  transform: none;
+}
+[data-theme="light"] .theme-icon .bite {
+  transform: translate(14px, -14px);
+}
+/* hover: the moon rocks, the sun turns */
+@media (hover: hover) {
+  .theme-toggle:hover .theme-icon {
+    rotate: -18deg;
+  }
+  [data-theme="light"] .theme-toggle:hover .theme-icon {
+    rotate: 135deg;
+  }
+}
+
 /* ---------- Scrollbars ----------
    Mouse devices: a thin, quiet bar. Touch (phones, tablets): none at all.
    Scrolling itself is untouched everywhere. Standard properties cover
    Chrome/Edge 121+ and Firefox; the -webkit- block is for Safari. */
 @media (hover: hover) and (pointer: fine) {
   html {
-    scrollbar-color: #262626 transparent;
+    scrollbar-color: var(--c-thumb) transparent;
   }
   html,
   * {
@@ -532,12 +677,12 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #262626;
+      background: var(--c-thumb);
       border: 2px solid var(--color-canvas);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3a3a3a;
+      background: var(--c-thumb-hover);
     }
   }
 }
@@ -562,7 +707,7 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 1px solid rgb(245 245 245 / 0.4);
+  border: 1px solid var(--c-ring);
   pointer-events: none;
   opacity: 0;
   will-change: transform;
@@ -579,7 +724,7 @@
 .cursor-ring.is-active {
   width: 52px;
   height: 52px;
-  border-color: rgb(88 242 154 / 0.7);
+  border-color: color-mix(in srgb, var(--c-accent-ink) 70%, transparent);
   background-color: rgb(88 242 154 / 0.06);
 }
 .cursor-ring.has-label {
@@ -596,7 +741,7 @@
   font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-canvas);
+  color: var(--c-on-accent);
   opacity: 0;
   transition: opacity 0.2s ease;
 }

@@ -65,7 +65,7 @@ export default function Stack() {
                         data-magnetic-max="5"
                         className={`rounded-full border px-4 py-2 text-[15px] transition-colors duration-300 ${
                           on
-                            ? "animate-[pop_0.4s_var(--ease-out-expo)] border-accent bg-accent text-canvas"
+                            ? "animate-[pop_0.4s_var(--ease-out-expo)] border-accent bg-accent text-on-accent"
                             : "border-line text-fg hover:border-muted/60"
                         }`}
                       >
